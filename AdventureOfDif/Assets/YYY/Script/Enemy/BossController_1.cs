@@ -362,7 +362,7 @@ public class BossController_1 : MonoBehaviour
     private IEnumerator PlayDefeatedDialogue()
     {
         UIManager ui = UIManager.instance;
-        yield return new WaitUntil(() => ui.CurrentChooseMenu != -2);
+        yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
         ui.OpenAVG(defeatedDialogue, pauseEnemiesImmediately: true);
     }
 

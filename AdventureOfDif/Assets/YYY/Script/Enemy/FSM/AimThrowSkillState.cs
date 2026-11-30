@@ -22,99 +22,90 @@ public class AimThrowSkillState : EnemyBaseState
         timer = enemy.throwAimTime;
         hasSpawned = false;
 
-        enemy.StopMove();
-        enemy.aiPath.canMove = false;
-
-        enemy.anim.SetInteger("skillState", 1);
-        enemy.SetAnimState(4);
-
-        if (enemy.throwAimTarget != null)
-            enemy.throwAimTarget.gameObject.SetActive(true);
+        enemy.CleanState();
+        enemy.anim.ResetTrigger("catch");
     }
 
     public override void OnUpdate(EnemyController enemy)
     {
         if (enemy.isDead || enemy.isHurt) return;
 
-        if (enemy.attackList == null || enemy.attackList.Count <= 0)
+        enemy.StopMove();
+        if (phase != Phase.Ready)
+            return;
+
+        enemy.targetPoint = enemy.GetNearestTarget(enemy.attackList);
+        if (enemy.targetPoint == null)
         {
             enemy.TransitionToState(enemy.patrolState);
             return;
         }
 
-        enemy.targetPoint = enemy.attackList[0];
-
-        switch (phase)
-        {
-            case Phase.Ready:
-                UpdateReady(enemy);
-                break;
-
-            case Phase.Throw:
-                break;
-
-            case Phase.Laugh:
-                break;
-        }
+        UpdateReady(enemy);
     }
 
     private void UpdateReady(EnemyController enemy)
     {
         if (enemy is Enemy_2 thrower)
         {
-            PlayerController player = enemy.targetPoint != null
-                ? enemy.targetPoint.GetComponent<PlayerController>()
-                : null;
-            if (!thrower.CanAimThrowAt(player))
+            PlayerController player = enemy.targetPoint.GetComponent<PlayerController>();
+            if (thrower.CanGrabDownedPlayer(player))
             {
                 enemy.TransitionToState(enemy.attackState);
                 return;
             }
+
+            if (!thrower.CanAimThrowAt(player))
+            {
+                timer = enemy.throwAimTime;
+                enemy.anim.SetInteger("skillState", 0);
+                enemy.SetAnimState(0);
+                if (enemy.throwAimTarget != null)
+                    enemy.throwAimTarget.gameObject.SetActive(false);
+                return;
+            }
         }
 
+        enemy.anim.SetInteger("skillState", 1);
+        enemy.SetAnimState(4);
         timer -= Time.deltaTime;
 
-        enemy.StopMove();
-
-        if (enemy.targetPoint != null)
+        enemy.throwTargetPos = enemy.targetPoint.position;
+        if (enemy.throwAimTarget != null)
         {
-            enemy.throwTargetPos = enemy.targetPoint.position;
-
-            if (enemy.throwAimTarget != null)
-                enemy.throwAimTarget.position = enemy.throwTargetPos;
-
-            enemy.FaceToPosition(enemy.throwTargetPos);
+            enemy.throwAimTarget.position = enemy.throwTargetPos;
+            enemy.throwAimTarget.gameObject.SetActive(true);
         }
+        enemy.FaceToPosition(enemy.throwTargetPos);
 
         if (timer <= 0f)
         {
             phase = Phase.Throw;
             enemy.anim.SetInteger("skillState", 2);
 
-            enemy.throwAimTarget.gameObject.SetActive(false);//瞄准消失
+            if (enemy.throwAimTarget != null)
+                enemy.throwAimTarget.gameObject.SetActive(false);
         }
     }
 
     public void SpawnThrowExplosion(EnemyController enemy)
     {
-        if (hasSpawned) return;
+        if (phase != Phase.Throw || hasSpawned) return;
         hasSpawned = true;
 
-        if (enemy.throwExplosionPrefab != null)
-        {
-            Object.Instantiate(
-                enemy.throwExplosionPrefab,
-                enemy.throwTargetPos,
-                Quaternion.identity
-            );
-        }
+        if (enemy.throwExplosionPrefab != null && enemy.throwObject != null && enemy.throwPoint != null)
+            enemy.throwObject.Launch(enemy.throwPoint.position, enemy.throwTargetPos);
     }
 
     public void StartLaugh(EnemyController enemy)
     {
+        if (phase != Phase.Throw) return;
+
         phase = Phase.Laugh;
         enemy.anim.SetInteger("skillState", 3);
     }
+
+    public bool IsLaughing => phase == Phase.Laugh;
 
     public override void ExitState(EnemyController enemy)
     {

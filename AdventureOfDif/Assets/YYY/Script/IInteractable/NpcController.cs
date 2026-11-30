@@ -10,7 +10,7 @@ public class NpcController : MonoBehaviour, IInteractable
 
     public void TriggerAction()
     {
-        if (UIManager.instance.CurrentChooseMenu == -2)
+        if (UIManager.instance.CurrentChooseMenu == UIManager.AvgMenuState)
             return;
 
       

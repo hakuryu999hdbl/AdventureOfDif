@@ -27,7 +27,7 @@ public class AreaExit : MonoBehaviour, IInteractable
     {
         if (isLoading || RoomGenerator.instance == null) return;
         UIManager ui = UIManager.instance;
-        if (ui != null && ui.CurrentChooseMenu == -2)
+        if (ui != null && ui.CurrentChooseMenu == UIManager.AvgMenuState)
             return;
 
         if (blockedDialogueAfterSinQuestions > 0 && GameFlowData.SinQuestionsCompleted && ui != null)

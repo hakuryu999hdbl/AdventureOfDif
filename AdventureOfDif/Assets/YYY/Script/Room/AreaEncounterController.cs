@@ -77,9 +77,9 @@ public class AreaEncounterController : MonoBehaviour
                 OpenAVG introDialogue = ui.clearAVG;
                 if (postClearDialogue > 0)
                 {
-                    yield return new WaitUntil(() => ui.CurrentChooseMenu != -2);
+                    yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
                     ui.OpenAVG(postClearDialogue);
-                    yield return new WaitUntil(() => ui.CurrentChooseMenu != -2);
+                    yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
                 }
                 else if (introDialogue != null && introDialogue.Number_2 != 0)
                 {

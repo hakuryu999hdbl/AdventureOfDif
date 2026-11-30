@@ -66,19 +66,8 @@ public class GrabbableObject : MonoBehaviour
         {
             PlayerController player = collision.gameObject.GetComponent<PlayerController>();
 
-            if (player == null) return;
-
-            if (player.isGrabbing ||
-                player.isDashAttack ||
-                player.isAttack ||
-                player.isHurt ||
-                player.isDead)
-            {
-                return;
-            }
-
-            player.OnGrabCollision(heldItemType);
-            Destroy(gameObject);
+            if (player != null && player.TryGrabObject(heldItemType))
+                Destroy(gameObject);
         }
     }
 }

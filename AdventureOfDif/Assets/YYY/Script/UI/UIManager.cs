@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.UI;
 using static Pathfinding.RaycastModifier;
 using static UnityEngine.Analytics.IAnalytic;
@@ -323,6 +324,26 @@ public class UIManager : MonoBehaviour
 
 
 
+    private IDisposable defeatReturnInput;
+
+    public void OpenDefeatMenu(Animator endCGAnimator)
+    {
+        CurrentChooseMenu = DefeatMenuState;
+        playerController.DisableGameplayInput();
+        EventSystem.current?.SetSelectedGameObject(null);
+
+        // 关卡暂停时，战败 CG 的入场动画继续播放。
+        endCGAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        Time.timeScale = 0f;
+        StartCoroutine(WaitForDefeatReturnInput());
+    }
+
+    private IEnumerator WaitForDefeatReturnInput()
+    {
+        // 从下一帧开始接收输入，避免触发战败的同一帧直接退出。
+        yield return null;
+        defeatReturnInput = InputSystem.onAnyButtonPress.CallOnce(_ => _BackToMenu());
+    }
     [Header("玩家")]
     public PlayerController playerController;
 
@@ -509,7 +530,9 @@ public class UIManager : MonoBehaviour
 
     private InputAction pauseAction;
 
-    public int CurrentChooseMenu;//-2对话AVG界面  -1暂停菜单  0 游戏界面  1 物品栏界面     
+    public const int AvgMenuState = -3;
+    public const int DefeatMenuState = -2;
+    public int CurrentChooseMenu; // -3 对话 AVG，-2 战败 CG，-1 暂停，0 游戏，1 物品栏
 
 
 
@@ -532,6 +555,8 @@ public class UIManager : MonoBehaviour
 
     private void OnDisable()
     {
+        defeatReturnInput?.Dispose();
+        defeatReturnInput = null;
 
 
 
@@ -623,7 +648,7 @@ public class UIManager : MonoBehaviour
     {
      
         //对话AVG界面
-        if (CurrentChooseMenu == -2)
+        if (CurrentChooseMenu == AvgMenuState)
         {
             dialogSystem.ShowText();//下一句
         }
@@ -648,13 +673,15 @@ public class UIManager : MonoBehaviour
 
     public void OnCancel()
     {
+        if (CurrentChooseMenu == DefeatMenuState)
+            return;
        
 
 
         //if (player.isInputBlocked == false) { return; }
 
         //对话AVG界面
-        if (CurrentChooseMenu == -2)
+        if (CurrentChooseMenu == AvgMenuState)
         {
             dialogSystem.ChangeStory();//跳过
         }
@@ -676,6 +703,9 @@ public class UIManager : MonoBehaviour
 
     public void TogglePause() 
     {
+        if (CurrentChooseMenu == DefeatMenuState)
+            return;
+
         if (Time.unscaledTime - lastPauseTime < pauseCooldown)
             return;
         lastPauseTime = Time.unscaledTime;
@@ -724,7 +754,7 @@ public class UIManager : MonoBehaviour
 
     public void OpenAVG(int Number, bool pauseEnemiesImmediately = false)
     {
-        CurrentChooseMenu = -2;
+        CurrentChooseMenu = AvgMenuState;
 
         playerController.DisableGameplayInput();
 

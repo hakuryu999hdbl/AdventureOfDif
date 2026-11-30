@@ -178,19 +178,19 @@ public class PlayerController : MonoBehaviour
 
     GrabbableObject.GrabbableType heldItemType;
 
-    public void OnGrabCollision(GrabbableObject.GrabbableType item)
+    public bool TryGrabObject(GrabbableObject.GrabbableType item)
     {
-        if (!isGrabbing)
-        {
-            isGrabbing = true;//当玩家举起物品的时候无法跑步/冲刺攻击
+        if (isGrabbing || isAttack || isDashAttack || isHurt || isDead ||
+            isCaptured || isStruggling || !playerAnimation.IsAttackLayerIdle())
+            return false;
 
-
-            //对应投掷品皮肤代入
-            heldItemType = item;
-            characterSkin.ShowCurrentAll(heldItemType);
-
-            frameEvents._Attack_pick();//抓取声音
-        }
+        attackPressPending = false;
+        playerAnimation.ClearAttackTriggers();
+        isGrabbing = true;
+        heldItemType = item;
+        characterSkin.ShowCurrentAll(heldItemType);
+        frameEvents._Attack_pick();
+        return true;
     }
 
 
@@ -231,6 +231,7 @@ public class PlayerController : MonoBehaviour
         }
 
         isGrabbing = false;
+        playerAnimation.ClearAttackTriggers();
 
         // 如果以后有隐藏手持物
         // characterSkin.HideGrabObject();
@@ -985,6 +986,17 @@ public class PlayerController : MonoBehaviour
         if (isDead || isCaptured || isHurt)
             return;
 
+        if (isGrabbing)
+        {
+            if (!isAttack)
+            {
+                isAttack = true;
+                playerAnimation.PlayThrow();
+            }
+
+            return;
+        }
+
         attackPressPending = true;
         attackPressTime = Time.time;
         attackPressDirection = inputControl.Gameplay.Move.ReadValue<Vector2>();
@@ -996,7 +1008,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         attackPressPending = false;
-        if (isDead || isCaptured || isStruggling || isHurt)
+        if (isDead || isCaptured || isStruggling || isHurt || isGrabbing)
             return;
 
         float holdTime = Time.time - attackPressTime;
@@ -1036,21 +1048,7 @@ public class PlayerController : MonoBehaviour
         if (isDead) return;
         if (isHurt) return;
         if (isCaptured) return;//抓取封锁
-
-
-
-
-
-
-
-        if (isGrabbing)
-        {
-            playerAnimation.PlayAttack(); // 内部会触发 throw
-            isAttack = true;
-
-            return;
-        }//抓住物品投掷攻击
-
+        if (isGrabbing) return;
 
         if (direction.sqrMagnitude > 0.01f)
         {
@@ -1176,7 +1174,7 @@ public class PlayerController : MonoBehaviour
     }
     private void OnUISubmit(InputAction.CallbackContext ctx)
     {
-        if (UIManager.instance.CurrentChooseMenu == -2)
+        if (UIManager.instance.CurrentChooseMenu == UIManager.AvgMenuState)
         {
             UIManager.instance.dialogSystem.ShowText();
         }

@@ -4,18 +4,38 @@ using UnityEngine;
 
 public class Enemy_2 : EnemyController
 {
-    [SerializeField, Min(0f)] private float minThrowDistance = 4f;
-
     public override void EnterBattleState()
     {
         Transform target = GetNearestTarget(attackList);
-        PlayerController player = target != null ? target.GetComponent<PlayerController>() : null;
-        TransitionToState(CanAimThrowAt(player) ? (EnemyBaseState)aimThrowSkillState : attackState);
+        if (target == null)
+        {
+            TransitionToState(patrolState);
+            return;
+        }
+
+        PlayerController player = target.GetComponent<PlayerController>();
+        TransitionToState(CanGrabDownedPlayer(player) ? (EnemyBaseState)attackState : aimThrowSkillState);
+    }
+
+    protected override void ResumeAfterInterruption()
+    {
+        EnterBattleState();
+    }
+
+    public override void StartCatchPlayer(PlayerController player)
+    {
+        if (CanGrabDownedPlayer(player))
+            base.StartCatchPlayer(player);
+    }
+
+    public bool CanGrabDownedPlayer(PlayerController player)
+    {
+        return player != null && !player.isDead && !player.isCaptured &&
+            player.isHurt && player.hurtPhase == PlayerController.HurtPhase.Down;
     }
 
     public bool CanAimThrowAt(PlayerController player)
     {
-        return player != null && !player.isDead && !player.isCaptured && !player.isHurt &&
-            Vector2.Distance(transform.position, player.transform.position) >= minThrowDistance;
+        return player != null && !player.isDead && !player.isCaptured && !player.isHurt;
     }
 }

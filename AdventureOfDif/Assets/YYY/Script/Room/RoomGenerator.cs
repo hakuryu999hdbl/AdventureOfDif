@@ -21,7 +21,7 @@ public class RoomGenerator : MonoBehaviour
         //根据当前临时存档读取位置
         switch (GameFlowData.nextAreaId) 
         {
-         
+            default:
             //大路
             case "Area01_1":
             case "Area01_2":
@@ -71,19 +71,6 @@ public class RoomGenerator : MonoBehaviour
                 SetArea(6);
                 break;
 
-            default:
-                //Debug.LogError(
-                //    $"[RoomGenerator] 无法识别 nextAreaId：'{GameFlowData.nextAreaId}'，" +
-                //    "请检查 AreaExit 的 ExitName 或 GameFlowData 是否被重置。"
-                //);
-
-                // 临时安全出生点
-                 GameFlowData.nextAreaId = "Area06_1";
-                 SetArea(5);
-
-                //SetArea(2);
-
-                break;
         }
 
        
@@ -266,6 +253,7 @@ public class RoomGenerator : MonoBehaviour
         }
 
         End_CG.SetActive(true);
+        UIManager.instance.OpenDefeatMenu(End_CG.GetComponent<Animator>());
     }
 
 

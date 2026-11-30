@@ -73,6 +73,13 @@ public class AttackState : EnemyBaseState
             return;
         }
 
+        if (enemy is Enemy_2 thrower &&
+            !thrower.CanGrabDownedPlayer(enemy.targetPoint.GetComponent<PlayerController>()))
+        {
+            enemy.TransitionToState(enemy.aimThrowSkillState);
+            return;
+        }
+
         if (enemy is Enemy_3 grappler && grappler.TryStartDashGrab(player))
             return;
 

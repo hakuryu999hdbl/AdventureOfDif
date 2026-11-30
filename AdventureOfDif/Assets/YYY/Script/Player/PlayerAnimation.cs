@@ -48,12 +48,20 @@ public class PlayerAnimation : MonoBehaviour
         anim.SetInteger("hurtType", 0);
     }
 
-    public bool TryPlayDashAttack()
+    public bool IsAttackLayerIdle()
     {
         int layer = anim.GetLayerIndex(AttackLayer);
-        if (layer < 0 || anim.IsInTransition(layer) ||
-            !anim.GetCurrentAnimatorStateInfo(layer).IsName("Attack Layer.Attack State") ||
-            !anim.HasState(layer, DashAttackState))
+        return layer >= 0 && !anim.IsInTransition(layer) &&
+            anim.GetCurrentAnimatorStateInfo(layer).IsName("Attack Layer.Attack State");
+    }
+
+    public bool TryPlayDashAttack()
+    {
+        if (playerController.isGrabbing || !IsAttackLayerIdle())
+            return false;
+
+        int layer = anim.GetLayerIndex(AttackLayer);
+        if (!anim.HasState(layer, DashAttackState))
         {
             return false;
         }
@@ -69,18 +77,21 @@ public class PlayerAnimation : MonoBehaviour
         return layer >= 0 && anim.GetCurrentAnimatorStateInfo(layer).fullPathHash == DashAttackState;
     }
 
+    public void ClearAttackTriggers()
+    {
+        anim.ResetTrigger("attack");
+        anim.ResetTrigger("throw");
+    }
+
     public void PlayAttack()
     {
-        if (playerController.isGrabbing)
-        {
-            anim.SetTrigger("throw");
-        }
-        else 
-        {
-            anim.SetTrigger("attack");
-        }
+        anim.SetTrigger("attack");
+    }
 
-        
+    public void PlayThrow()
+    {
+        anim.ResetTrigger("attack");
+        anim.SetTrigger("throw");
     }
 
 }

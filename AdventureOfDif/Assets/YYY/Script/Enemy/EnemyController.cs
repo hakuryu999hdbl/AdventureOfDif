@@ -103,6 +103,9 @@ public class EnemyController : MonoBehaviour
         {
             attackList.Clear();
             targetPoint = null;
+            if (currentState == aimThrowSkillState)
+                TransitionToState(patrolState);
+
             CleanState();//玩家死后强制停战
             return;
         }
@@ -431,34 +434,20 @@ public class EnemyController : MonoBehaviour
 
     public void AimThrowSpawnExplosion()
     {
-        if (throwExplosionPrefab != null)
-        {
-            //GameObject effect = Instantiate(
-            //    throwExplosionPrefab,
-            //    throwTargetPos,
-            //    Quaternion.identity
-            //);
-            //
-            //Destroy(effect, 1.2f);
-
-
-            throwObject.Launch(throwPoint.position, throwTargetPos);
-        }
+        if (currentState == aimThrowSkillState && !isHurt && !isDead)
+            aimThrowSkillState.SpawnThrowExplosion(this);
     }
 
     public void AimThrowStartLaugh()
     {
-        anim.SetInteger("skillState", 3);
+        if (currentState == aimThrowSkillState && !isHurt && !isDead)
+            aimThrowSkillState.StartLaugh(this);
     }
 
     public void AimThrowOver()
     {
-        StopMove();
-
-        anim.SetInteger("skillState", 0);
-
-        if (throwAimTarget != null)
-            throwAimTarget.gameObject.SetActive(false);//瞄准消失
+        if (currentState != aimThrowSkillState || !aimThrowSkillState.IsLaughing || isHurt || isDead)
+            return;
 
         targetPoint = null;
 
@@ -1176,6 +1165,9 @@ public class EnemyController : MonoBehaviour
         if (isDead) return;
 
         isDead = true;
+        if (currentState == aimThrowSkillState)
+            aimThrowSkillState.ExitState(this);
+
         if (isHurt)
         {
             OnDamageOver();

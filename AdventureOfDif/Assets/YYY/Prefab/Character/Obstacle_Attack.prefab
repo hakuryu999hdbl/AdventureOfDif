@@ -73,9 +73,9 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingLayerID: 341337295
+  m_SortingLayer: 2
+  m_SortingOrder: 10
   m_Sprite: {fileID: 21300000, guid: f84d39e79992bed4ea5f3ff962c32c7a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -232,6 +232,8 @@ MonoBehaviour:
   inbox: {fileID: 21300000, guid: d756d1eb59d50cb45b63a2f0917592a2, type: 3}
   Inbox: {fileID: 2053813118689278148, guid: 594e0583be7ba0646af012ffd888a69f, type: 3}
   DoNotChangeImage: 0
+  damageCollider: {fileID: 6197767902441234866}
+  damageHeight: 2
 --- !u!50 &1964736695643820368
 Rigidbody2D:
   serializedVersion: 4
@@ -287,7 +289,7 @@ Transform:
   m_GameObject: {fileID: 8068945721235024255}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.31578946, y: 0.31578946, z: 0.31578946}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -354,7 +356,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8068945721235024255}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -391,7 +393,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 5.123187, y: 5.1489697}
+  m_Size: {x: 5.8, y: 2.5}
   m_EdgeRadius: 0
 --- !u!114 &3987974868847721248
 MonoBehaviour:
