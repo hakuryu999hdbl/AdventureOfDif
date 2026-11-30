@@ -86,7 +86,7 @@ Material:
     - _Float4: 0.5
     - _Float5: 3.12
     - _Float6: -1
-    - _Float7: -0.2
+    - _Float7: -0.4
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1

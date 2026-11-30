@@ -10796,7 +10796,7 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0.5
-    functionName: Attack_2
+    functionName: DashAttackHit
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

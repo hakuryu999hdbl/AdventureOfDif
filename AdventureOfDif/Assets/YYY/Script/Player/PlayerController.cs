@@ -27,7 +27,6 @@ public class PlayerController : MonoBehaviour
     public LayerMask mapLayer;
 
     private Vector2 dashDir;
-    private Vector2 lastMoveDir;
 
     [Header("状态")]
     public bool isAttack = false;//攻击的时候不能XXX
@@ -56,6 +55,9 @@ public class PlayerController : MonoBehaviour
 
     public void FixedUpdate()
     {
+        if (isCaptured && (catchingEnemy == null || catchingEnemy.isDead || catchingEnemy.capturedPlayer != this))
+            ExitCapturedState(Vector2.zero);
+
         if (isCritical)
         {
             ChangeCritical(-3);//自然下降爆气值（其实也是更新）
@@ -132,12 +134,6 @@ public class PlayerController : MonoBehaviour
         float currentSpeed = isGrabbing ? grabSpeed : movementSpeed;
 
         rb.velocity = inputDirection.normalized * currentSpeed;
-
-
-        if (inputDirection.sqrMagnitude > 0.01f)
-        {
-            lastMoveDir = inputDirection.normalized;
-        }//记录最后方向，冲刺攻击用
 
 
         if (inputDirection.x > 0)
@@ -541,15 +537,12 @@ public class PlayerController : MonoBehaviour
 
 
 
-        if (dashAttackCoroutine != null)
-        {
-            StopCoroutine(dashAttackCoroutine);
-            dashAttackCoroutine = null;
-        }//抓取状态会直接打断冲刺协程
+        CancelDashAttack();
 
 
 
         isCaptured = true;
+        attackPressPending = false;
 
         inputDirection = Vector2.zero;
         rb.velocity = Vector2.zero;
@@ -560,7 +553,6 @@ public class PlayerController : MonoBehaviour
 
         // 如果还有攻击/投掷状态，全部清掉
         isAttack = false;
-        isDashAttack = false;
         isGrabbing = false;
 
 
@@ -572,6 +564,7 @@ public class PlayerController : MonoBehaviour
 
         //玩家变回不透明
         characterSkin.ShowSkeleton();
+        EndStruggle();
 
 
         //rb.simulated = true;
@@ -594,7 +587,6 @@ public class PlayerController : MonoBehaviour
             isStruggling = false;
             currentStruggle = 0;
 
-            UIManager.instance.HideStruggleBar();
             UIManager.instance.ShowStruggleBar_Forbiden();
             return;
         }
@@ -645,6 +637,8 @@ public class PlayerController : MonoBehaviour
 
     public void ChangeStruggle(int amount)
     {
+        if (!isCaptured || !isStruggling || catchingEnemy == null)
+            return;
 
         currentStruggle = Mathf.Clamp(currentStruggle + amount, 0, maxStruggle);
         UIManager.instance.UpdateStruggleBar(currentStruggle, maxStruggle);
@@ -747,7 +741,6 @@ public class PlayerController : MonoBehaviour
 
 
         if (isDead) return;
-        if (isHurt) return;
         if (attack == null) return;
 
         if (isStruggling) return;
@@ -759,13 +752,6 @@ public class PlayerController : MonoBehaviour
         }//受伤把手上东西丢出去
 
         if (isCaptured) return;//抓取封锁
-
-        isAttack = false;
-        isDashAttack = false;
-        rb.velocity = Vector2.zero;
-
-
-
 
         switch (attack.hitEffectType)
         {
@@ -783,8 +769,17 @@ public class PlayerController : MonoBehaviour
         }
 
         characterSkin.FlashRed();//受伤闪红
+        RedScreen.SetActive(true);
+        PlayBloodEffect();
+        UIManager.instance.UpdateHeadIcon();
 
+        // 追击只结算伤害和反馈，当前受击阶段继续走完。
+        if (isHurt) return;
 
+        attackPressPending = false;
+        CancelDashAttack();
+        isAttack = false;
+        rb.velocity = Vector2.zero;
 
         if (attack.knockbackY > 0)
         {
@@ -801,14 +796,7 @@ public class PlayerController : MonoBehaviour
 
 
 
-        RedScreen.SetActive(true);
-        PlayBloodEffect();
-
         StartHurtMotion(attack);
-
-
-        //更新头像
-        UIManager.instance.UpdateHeadIcon();
     }
 
     void PlayBloodEffect()
@@ -829,6 +817,15 @@ public class PlayerController : MonoBehaviour
 
     public void PlayerDead()
     {
+        attackPressPending = false;
+        CancelDashAttack();
+
+        if (isHurt)
+        {
+            OnDamageOver();
+            characterSkin.canAnimEndHurt = false;
+            UIManager.instance.HideDownRecover();
+        }
 
         PlayBloodEffect();
 
@@ -924,6 +921,8 @@ public class PlayerController : MonoBehaviour
     }
     private void OnDisable()
     {
+        attackPressPending = false;
+        CancelDashAttack();
         inputControl.Disable();
     }
     public void EnableGameplayInput()
@@ -933,6 +932,7 @@ public class PlayerController : MonoBehaviour
     }//UIManager暂停菜单关闭调用
     public void DisableGameplayInput()
     {
+        attackPressPending = false;
         inputControl.Gameplay.Disable();
         inputControl.UI.Enable();
 
@@ -951,13 +951,15 @@ public class PlayerController : MonoBehaviour
     public float nextAttack = 0;//攻击冷却
     public float attackRate;//攻击频率
     private float attackPressTime;
+    private bool attackPressPending;
+    private Vector2 attackPressDirection;
     private float chargeThreshold = 0.35f;
     public GameObject attack_Collider_1;
     public GameObject attack_Collider_2;
     public GameObject attack_Collider_3;
     private void OnAttackStarted(InputAction.CallbackContext ctx)
     {
-
+        attackPressPending = false;
 
         // 被抓挣扎时，攻击键只负责挣扎
         if (isStruggling)
@@ -980,16 +982,21 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        if (isDead || isCaptured || isHurt)
+            return;
+
+        attackPressPending = true;
         attackPressTime = Time.time;
+        attackPressDirection = inputControl.Gameplay.Move.ReadValue<Vector2>();
     }
 
     private void OnAttackCanceled(InputAction.CallbackContext ctx)
     {
-        if (isStruggling)
+        if (!attackPressPending)
             return;
 
-        // 受击/倒地/起身期间都不处理普通攻击
-        if (isHurt)
+        attackPressPending = false;
+        if (isDead || isCaptured || isStruggling || isHurt)
             return;
 
         float holdTime = Time.time - attackPressTime;
@@ -1001,7 +1008,11 @@ public class PlayerController : MonoBehaviour
         else
         {
 
-            PlayerAttack(ctx);//单按一下
+            Vector2 direction = inputControl.Gameplay.Move.ReadValue<Vector2>();
+            if (direction.sqrMagnitude <= 0.01f)
+                direction = attackPressDirection;
+
+            PlayerAttack(direction);
         }
     }
     public void ChargeAttack()
@@ -1019,7 +1030,7 @@ public class PlayerController : MonoBehaviour
     }
 
 
-    void PlayerAttack(InputAction.CallbackContext obj)
+    void PlayerAttack(Vector2 direction)
     {
 
         if (isDead) return;
@@ -1041,24 +1052,13 @@ public class PlayerController : MonoBehaviour
         }//抓住物品投掷攻击
 
 
-        if (inputDirection.sqrMagnitude > 0.01f)
+        if (direction.sqrMagnitude > 0.01f)
         {
-
-
-            if (Time.time <= nextAttack || isAttack) return;//目前冲刺攻击给与attackRate的冷却
-
-
-            //当这些动画在播放的时候
-            AnimatorStateInfo state = playerAnimation.anim.GetCurrentAnimatorStateInfo(0);
-            if (state.IsName("attack_1") || state.IsName("attack_2") || state.IsName("attack_3") || state.IsName("attack_4"))
-            {
+            if (Time.time <= nextAttack || isAttack || dashAttackCoroutine != null ||
+                !playerAnimation.TryPlayDashAttack())
                 return;
-            }
 
-
-
-            //冲刺攻击
-            dashAttackCoroutine = StartCoroutine(DashAttack());
+            dashAttackCoroutine = StartCoroutine(DashAttack(direction.x));
             nextAttack = Time.time + attackRate;
         }
         else
@@ -1075,13 +1075,10 @@ public class PlayerController : MonoBehaviour
     }
 
     private Coroutine dashAttackCoroutine;//保存冲刺协程引用
-    private IEnumerator DashAttack()
+    private IEnumerator DashAttack(float dirX)
     {
         isAttack = true;
         isDashAttack = true;
-
-        // ★冲刺攻击只取左右方向
-        float dirX = lastMoveDir.x;
 
         // 如果没有明显横向输入，就使用当前朝向
         if (Mathf.Abs(dirX) < 0.1f)
@@ -1102,11 +1099,9 @@ public class PlayerController : MonoBehaviour
 
         yield return new WaitForSeconds(0.5f);
 
-        // 准备过程中被打断
-        if (isCaptured || isHurt || isDead)
+        if (!playerAnimation.IsPlayingDashAttack())
         {
-            isDashAttack = false;
-            dashAttackCoroutine = null;
+            FinishDashAttack();
             yield break;
         }
 
@@ -1115,9 +1110,6 @@ public class PlayerController : MonoBehaviour
 
         while (timer < dashAttackMoveTime)
         {
-            if (isCaptured || isHurt || isDead)
-                break;
-
             if (CheckDashHitMap())
                 break;
 
@@ -1127,10 +1119,27 @@ public class PlayerController : MonoBehaviour
             yield return new WaitForFixedUpdate();
         }
 
-        rb.velocity = Vector2.zero;
-        isDashAttack = false;
-        dashAttackCoroutine = null;
+        FinishDashAttack();
     }//冲刺攻击
+
+    public void CancelDashAttack()
+    {
+        if (dashAttackCoroutine == null)
+            return;
+
+        StopCoroutine(dashAttackCoroutine);
+        FinishDashAttack();
+        if (attack_Collider_2 != null)
+            attack_Collider_2.SetActive(false);
+    }
+
+    private void FinishDashAttack()
+    {
+        dashAttackCoroutine = null;
+        isAttack = false;
+        isDashAttack = false;
+        rb.velocity = Vector2.zero;
+    }
 
     private bool CheckDashHitMap()
     {

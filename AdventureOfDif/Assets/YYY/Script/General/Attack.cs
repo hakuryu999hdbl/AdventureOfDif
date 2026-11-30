@@ -40,10 +40,10 @@ public class Attack : MonoBehaviour
 
            
             hitTargets.Add(target);
-            target.TakeDamage(this);
+            bool damageApplied = target.TakeDamage(this);
 
             // 本次攻击第一次有效命中
-            if (isPlayer && !comboAddedThisAttack)
+            if (damageApplied && isPlayer && !comboAddedThisAttack)
             {
                 comboAddedThisAttack = true;
 

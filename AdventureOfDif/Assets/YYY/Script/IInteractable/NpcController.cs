@@ -18,14 +18,8 @@ public class NpcController : MonoBehaviour, IInteractable
         int dialogue = GameFlowData.SinQuestionsCompleted && dialogueAfterSinQuestions > 0
             ? dialogueAfterSinQuestions
             : Number;
-        UIManager.instance.OpenAVG(dialogue, this);
+        UIManager.instance.OpenAVG(dialogue);
 
-        anim.Play("talk");
-    }
-
-    // 对话结束，返回待机
-    public void StopTalk()
-    {
-        anim.Play("stand");
+        anim.Play("talk", 0, 0f);
     }
 }

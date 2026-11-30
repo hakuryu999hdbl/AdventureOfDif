@@ -143,11 +143,14 @@ public class CharacterSkin : MonoBehaviour
   
     IEnumerator FlashColor(Color color, float time)
     {
+        color.a = skeletonAnimation.Skeleton.A;
         skeletonAnimation.Skeleton.SetColor(color);
 
         yield return new WaitForSeconds(time);
 
-        skeletonAnimation.Skeleton.SetColor(Color.white);
+        Color normalColor = Color.white;
+        normalColor.a = skeletonAnimation.Skeleton.A;
+        skeletonAnimation.Skeleton.SetColor(normalColor);
 
         flashCoroutine = null;
     }
@@ -186,6 +189,12 @@ public class CharacterSkin : MonoBehaviour
 
         Invoke("HideAttack", 0.2f);
     }//攻击碰撞体闪出来一下就消失
+
+    void DashAttackHit()
+    {
+        if (playerController != null && playerController.isDashAttack)
+            Attack_2();
+    }
 
     void Attack_2()
     {

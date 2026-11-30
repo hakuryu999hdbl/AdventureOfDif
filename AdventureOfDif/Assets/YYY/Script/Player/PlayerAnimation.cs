@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
 {
+    private const string AttackLayer = "Attack Layer";
+    private static readonly int DashAttackState = Animator.StringToHash("Attack Layer.run_attack");
+
     [Header("联系玩家脚本")]
     public Animator anim;
     public PlayerController playerController;
@@ -45,6 +48,26 @@ public class PlayerAnimation : MonoBehaviour
         anim.SetInteger("hurtType", 0);
     }
 
+    public bool TryPlayDashAttack()
+    {
+        int layer = anim.GetLayerIndex(AttackLayer);
+        if (layer < 0 || anim.IsInTransition(layer) ||
+            !anim.GetCurrentAnimatorStateInfo(layer).IsName("Attack Layer.Attack State") ||
+            !anim.HasState(layer, DashAttackState))
+        {
+            return false;
+        }
+
+        anim.ResetTrigger("attack");
+        anim.Play(DashAttackState, layer, 0f);
+        return true;
+    }
+
+    public bool IsPlayingDashAttack()
+    {
+        int layer = anim.GetLayerIndex(AttackLayer);
+        return layer >= 0 && anim.GetCurrentAnimatorStateInfo(layer).fullPathHash == DashAttackState;
+    }
 
     public void PlayAttack()
     {

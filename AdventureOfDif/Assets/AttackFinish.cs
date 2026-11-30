@@ -18,7 +18,11 @@ public class AttackFinish : StateMachineBehaviour
 
     override public void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        animator.GetComponent<PlayerAnimation>().playerController.isAttack = false;
+        PlayerController player = animator.GetComponent<PlayerAnimation>().playerController;
+        if (stateInfo.IsName("Attack Layer.run_attack"))
+            player.CancelDashAttack();
+        else if (!player.isDashAttack)
+            player.isAttack = false;
     }
 
     // OnStateMove is called right after Animator.OnAnimatorMove()

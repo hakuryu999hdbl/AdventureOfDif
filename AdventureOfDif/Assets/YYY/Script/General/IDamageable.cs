@@ -1,4 +1,4 @@
 public interface IDamageable
 {
-    void TakeDamage(Attack attacker);
+    bool TakeDamage(Attack attacker);
 }

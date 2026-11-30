@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Pathfinding;
@@ -581,8 +581,15 @@ public class EnemyController : MonoBehaviour
         if (!isCatching)
             return;
 
+        PlayerController player = capturedPlayer;
         isCatching = false;
         capturedPlayer = null;
+
+        if (player != null)
+        {
+            nextCatchTime = Time.time + catchCooldown;
+            player.ExitCapturedState(Vector2.zero);
+        }
 
         if (Catch_Collider != null)
             Catch_Collider.SetActive(false);
@@ -630,9 +637,6 @@ public class EnemyController : MonoBehaviour
 
         if (Catch_Collider != null)
             Catch_Collider.SetActive(false);
-
-        // 玩家结束挣扎状态
-        player.EndStruggle();
 
         // 玩家恢复显示
         player.ExitCapturedState(Vector2.zero);
@@ -1070,52 +1074,15 @@ public class EnemyController : MonoBehaviour
 
     public void OnTakeDamage(Attack attack)
     {
-        if (isDead) return;
-        if (attack == null) return;
-        #region //受伤特效/血/计数集中到这里，每次受击直接抓这个（如同相机震动一样处理）
-
-
-        PlayBloodEffect();
-
-        //switch (attack.hitEffectType)
-        //{
-        //    case 0:
-        //        // 打击特效
-        //        Hit_Effect.SetActive(true);
-        //        frameEvents._Attack_hit();//击打声音
-        //        break;
-        //
-        //    case 1:
-        //        // 斩击特效
-        //        Strike_Effect.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(-45f, 45f));
-        //        Strike_Effect.SetActive(true);
-        //        break;
-        //}
-
-
-        #endregion
-
-
-        if (isHurt) return; // 受击流程中不再吃新攻击
-     
-
-
-
-        // 抓取成功之后暂时不允许受伤
-        if (isCatching || capturedPlayer != null)
+        if (isDead || attack == null || isCatching || capturedPlayer != null)
             return;
 
-        //isCatching = false;
-        //capturedPlayer = null;
-        //nextCatchTime = Time.time + catchCooldown;
-
-
-      
-
-        characterSkin.FlashRed();//受伤闪红
+        characterSkin.FlashRed();
         PlayBloodEffect();
+        RoomGenerator.instance.player.ChangeCritical(200);
 
-
+        // 追击保留当前的动画、击飞轨迹和起身计时。
+        if (isHurt) return;
 
         CleanState(); // 受击瞬间强制退出攻击动画层
 
@@ -1179,7 +1146,6 @@ public class EnemyController : MonoBehaviour
         StartHurtMotion(attack);
         TransitionToState(hitState);//进入受击状态
 
-        RoomGenerator.instance.player.ChangeCritical(200);//每一把受击都增加玩家爆气值
     }
 
 
@@ -1207,14 +1173,16 @@ public class EnemyController : MonoBehaviour
 
     public void OnDie()
     {
-        PlayBloodEffect();
-
         if (isDead) return;
 
-      
-
         isDead = true;
+        if (isHurt)
+        {
+            OnDamageOver();
+            characterSkin.canAnimEndHurt = false;
+        }
 
+        PlayBloodEffect();
         StopMove();//死亡停
 
 

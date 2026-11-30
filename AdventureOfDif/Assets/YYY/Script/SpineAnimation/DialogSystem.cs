@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -66,19 +66,9 @@ public class DialogSystem : MonoBehaviour
     public GameObject Scarlett_Name;
     [Header("Sin")]
     public Image Sin_Image;
-    [SerializeField] private Image sinLeftImage;
     public Sprite Sin_Angry, Sin_Doubt, Sin_Happy, Sin_Normal, Sin_Sad, Sin_Shy;
     public GameObject Sin_Name;
 
-    private Image CurrentSinImage =>
-        sinLeftImage != null && ShouldUseLeftSin(animation_number) ? sinLeftImage : Sin_Image;
-
-    private static bool ShouldUseLeftSin(int dialogueNumber)
-    {
-        // 需要让 Sin 站在 Dif 旁边的对话编号。
-        return dialogueNumber is 208 or 209 or 301
-            or 502 or 505 or 604;
-    }
     [Header("Leo")]
     public Image Leo_Image;
     public Sprite Leo_Doubt, Leo_Happy, Leo_Normal;
@@ -303,7 +293,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Angry;
+                Sin_Image.sprite = Sin_Angry;
 
                 index++;
                 break;
@@ -312,7 +302,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Doubt;
+                Sin_Image.sprite = Sin_Doubt;
 
                 index++;
                 break;
@@ -321,7 +311,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Happy;
+                Sin_Image.sprite = Sin_Happy;
 
                 index++;
                 break;
@@ -330,7 +320,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Normal;
+                Sin_Image.sprite = Sin_Normal;
 
                 index++;
                 break;
@@ -339,7 +329,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Sad;
+                Sin_Image.sprite = Sin_Sad;
 
                 index++;
                 break;
@@ -348,7 +338,7 @@ public class DialogSystem : MonoBehaviour
 
                 text.color = new Color(1.0f, 1.0f, 0.0f, 1.0f); // 黄色（Sin）
                 SetActiveSpeaker("Sin");
-                CurrentSinImage.sprite = Sin_Shy;
+                Sin_Image.sprite = Sin_Shy;
 
                 index++;
                 break;
@@ -361,7 +351,7 @@ public class DialogSystem : MonoBehaviour
             case "scarlett_angry":
                 text.color = new Color(0.8f, 0.2f, 0.2f, 1.0f); // 深红色（女Boss）
                 SetActiveSpeaker("Scarlett");
-                Sin_Image.sprite = Scarlett_Angry;
+                Scarlett_Image.sprite = Scarlett_Angry;
 
                 index++;
                 break;
@@ -369,7 +359,7 @@ public class DialogSystem : MonoBehaviour
             case "scarlett_defeat":
                 text.color = new Color(0.8f, 0.2f, 0.2f, 1.0f); // 深红色（女Boss）
                 SetActiveSpeaker("Scarlett");
-                Sin_Image.sprite = Scarlett_Defeat;
+                Scarlett_Image.sprite = Scarlett_Defeat;
 
                 index++;
                 break;
@@ -377,7 +367,7 @@ public class DialogSystem : MonoBehaviour
             case "scarlett_happy":
                 text.color = new Color(0.8f, 0.2f, 0.2f, 1.0f); // 深红色（女Boss）
                 SetActiveSpeaker("Scarlett");
-                Sin_Image.sprite = Scarlett_Happy;
+                Scarlett_Image.sprite = Scarlett_Happy;
 
                 index++;
                 break;
@@ -385,7 +375,7 @@ public class DialogSystem : MonoBehaviour
             case "scarlett_normal":
                 text.color = new Color(0.8f, 0.2f, 0.2f, 1.0f); // 深红色（女Boss）
                 SetActiveSpeaker("Scarlett");
-                Sin_Image.sprite = Scarlett_Normal;
+                Scarlett_Image.sprite = Scarlett_Normal;
 
                 index++;
                 break;
@@ -393,7 +383,7 @@ public class DialogSystem : MonoBehaviour
             case "scarlett_shy":
                 text.color = new Color(0.8f, 0.2f, 0.2f, 1.0f); // 深红色（女Boss）
                 SetActiveSpeaker("Scarlett");
-                Sin_Image.sprite = Scarlett_Shy;
+                Scarlett_Image.sprite = Scarlett_Shy;
 
                 index++;
                 break;
@@ -515,8 +505,6 @@ public class DialogSystem : MonoBehaviour
         Scarlett_Image.gameObject.SetActive(false);
         Enemy_1_Image.gameObject.SetActive(false);
         Sin_Image.gameObject.SetActive(false);
-        if (sinLeftImage != null)
-            sinLeftImage.gameObject.SetActive(false);
         Leo_Image.gameObject.SetActive(false);
         Lanz_Image.gameObject.SetActive(false);
         YYY_Image.gameObject.SetActive(false);
@@ -531,7 +519,7 @@ public class DialogSystem : MonoBehaviour
         Dif_Image.color = dark;
         Scarlett_Image.color = dark;
         Enemy_1_Image.color = dark;
-        CurrentSinImage.color = dark;
+        Sin_Image.color = dark;
         Leo_Image.color = dark;
         Lanz_Image.color = dark;
         YYY_Image.color = dark;
@@ -545,6 +533,17 @@ public class DialogSystem : MonoBehaviour
         Leo_Name.SetActive(false);
         Lanz_Name.SetActive(false);
         YYY_Name.SetActive(false);
+
+        // 右侧同一时间只显示一位角色；Dif 说话时保留上一位右侧角色。
+        if (speaker != "Dif")
+        {
+            Scarlett_Image.gameObject.SetActive(false);
+            Enemy_1_Image.gameObject.SetActive(false);
+            Sin_Image.gameObject.SetActive(false);
+            Leo_Image.gameObject.SetActive(false);
+            Lanz_Image.gameObject.SetActive(false);
+            YYY_Image.gameObject.SetActive(false);
+        }
 
         // 根据说话人激活对应角色与名字，并还原颜色
         switch (speaker)
@@ -568,11 +567,8 @@ public class DialogSystem : MonoBehaviour
                 break;
 
             case "Sin":
-                Image sinPortrait = CurrentSinImage;
-                Sin_Image.gameObject.SetActive(sinPortrait == Sin_Image);
-                if (sinLeftImage != null)
-                    sinLeftImage.gameObject.SetActive(sinPortrait == sinLeftImage);
-                sinPortrait.color = normal;
+                Sin_Image.gameObject.SetActive(true);
+                Sin_Image.color = normal;
                 Sin_Name.SetActive(true);
                 break;
 

@@ -60,29 +60,33 @@ public class Character : MonoBehaviour, IDamageable
         }
     }
 
-    public void TakeDamage(Attack attacker)
+    public bool TakeDamage(Attack attacker)
     {
-        if (invulnerable) { return; }//处于无敌
+        if (attacker == null || attacker.damage <= 0 || currentHealth <= 0 || invulnerable)
+            return false;
 
+        PlayerController player = GetComponent<PlayerController>();
+        if (player != null && (player.isDead || player.isCaptured || player.isStruggling))
+            return false;
 
         //已经成功抓住玩家后，直到投出前暂时无敌
         EnemyController enemy = GetComponent<EnemyController>();
 
-        if (enemy != null && enemy.isCatching)
+        if (enemy != null && (enemy.isDead || enemy.isCatching || enemy.capturedPlayer != null))
         {
-            return;
+            return false;
         }
 
         // ★特殊无敌状态优先于防御反击
         // Boss Phase3 / Enemy_5悬空等全部在这里挡掉
         if (enemy != null && enemy.IgnoreIncomingDamage())
-            return;
+            return false;
 
         // 摩托哥和Boss_1防御反击
         if (enemy != null && enemy.TryHandleIncomingAttack(attacker))
         {
             Debug.Log("攻击已被特殊状态处理");
-            return;
+            return false;
         }
 
      
@@ -92,10 +96,10 @@ public class Character : MonoBehaviour, IDamageable
             currentHealth -= attacker.damage;
             TriggerInvulnerable();//打开无敌时间
 
-            //受伤执行击退事件
+            // 命中反馈和受击动作分别由事件和控制器处理。
             OnTakeDamge?.Invoke(attacker.transform);
-            GetComponent<PlayerController>()?.OnTakeDamage(attacker); // 玩家直接击退
-            GetComponent<EnemyController>()?.OnTakeDamage(attacker); // 敌人直接击退
+            player?.OnTakeDamage(attacker); // 玩家直接击退
+            enemy?.OnTakeDamage(attacker); // 敌人直接击退
 
 
         }
@@ -111,7 +115,7 @@ public class Character : MonoBehaviour, IDamageable
 
         //传输Character过去
         OnHealthChange?.Invoke(this);
-
+        return true;
     }
 
 
@@ -177,7 +181,7 @@ public class Character : MonoBehaviour, IDamageable
 
     void TriggerInvulnerable()
     {
-        if (!invulnerable)
+        if (invulnerableDuration > 0f)
         {
             invulnerable = true;
             invulnerableCounter = invulnerableDuration;

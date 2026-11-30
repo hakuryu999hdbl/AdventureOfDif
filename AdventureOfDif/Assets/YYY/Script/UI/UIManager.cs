@@ -160,8 +160,11 @@ public class UIManager : MonoBehaviour
 
     public void ShowStruggleBar_Forbiden()
     {
-        Struggle_Forbiden.SetActive(true);
-    }//单独显示禁止挣扎
+        Struggle.SetActive(false);
+        // 敌人的抓取循环会重复发送动画事件，保持提示开启即可。
+        if (Struggle_Forbiden != null && !Struggle_Forbiden.activeSelf)
+            Struggle_Forbiden.SetActive(true);
+    }
 
     public void ShowStruggleBar()
     {
@@ -171,7 +174,9 @@ public class UIManager : MonoBehaviour
     public void HideStruggleBar()
     {
         Struggle.SetActive(false);
-    }//单独隐藏挣扎
+        if (Struggle_Forbiden != null)
+            Struggle_Forbiden.SetActive(false);
+    }
 
 
 
@@ -716,12 +721,9 @@ public class UIManager : MonoBehaviour
 
 
     public DialogSystem dialogSystem;
-    private NpcController currentNpc;
 
-    public void OpenAVG(int Number, NpcController npc = null, bool pauseEnemiesImmediately = false)
+    public void OpenAVG(int Number, bool pauseEnemiesImmediately = false)
     {
-        currentNpc = npc;
-
         CurrentChooseMenu = -2;
 
         playerController.DisableGameplayInput();
@@ -782,13 +784,6 @@ public class UIManager : MonoBehaviour
     public void CloseAVG() 
     {
         CancelInvoke(nameof(SuspendAllEnemiesForAVG));
-
-        // 让当前对话的 NPC 返回待机
-        if (currentNpc != null)
-        {
-            currentNpc.StopTalk();
-            currentNpc = null;
-        }
 
         ResumeAllEnemiesFromAVG();
 

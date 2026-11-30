@@ -77,9 +77,9 @@ public class RoomGenerator : MonoBehaviour
                 //    "请检查 AreaExit 的 ExitName 或 GameFlowData 是否被重置。"
                 //);
 
-                // 临时安全出生点，默认健身房大厅
-                 GameFlowData.nextAreaId = "Area01_4";
-                 SetArea(0);
+                // 临时安全出生点
+                 GameFlowData.nextAreaId = "Area06_1";
+                 SetArea(5);
 
                 //SetArea(2);
 
