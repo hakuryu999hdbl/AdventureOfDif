@@ -58,12 +58,15 @@ public class UIManager : MonoBehaviour
     public Image StruggleBar;
     public GameObject Struggle;
     public GameObject Struggle_Forbiden;
+    [SerializeField] private Transform struggleDirectionHints;
+    [SerializeField] private SpriteRenderer struggleLeftHint;
+    [SerializeField] private SpriteRenderer struggleRightHint;
 
     [Header("倒地恢复")]
     public GameObject DownRecover;
     public Image DownRecoverBar;
 
-    // 每按一次攻击键，减少多少秒倒地时间
+    // 每次有效的左右交替输入减少多少秒倒地时间。
     public float downRecoverPerPress = 0.5f;
 
     [Header("头像")]
@@ -162,6 +165,8 @@ public class UIManager : MonoBehaviour
     public void ShowStruggleBar_Forbiden()
     {
         Struggle.SetActive(false);
+        if (struggleDirectionHints != null)
+            struggleDirectionHints.gameObject.SetActive(false);
         // 敌人的抓取循环会重复发送动画事件，保持提示开启即可。
         if (Struggle_Forbiden != null && !Struggle_Forbiden.activeSelf)
             Struggle_Forbiden.SetActive(true);
@@ -170,11 +175,44 @@ public class UIManager : MonoBehaviour
     public void ShowStruggleBar()
     {
         Struggle.SetActive(true);
-    }//单独显示挣扎
+    }
+
+    public void ShowRecoveryDirectionHints(int nextDirection)
+    {
+        UpdateStruggleDirection(nextDirection);
+        if (struggleDirectionHints != null)
+        {
+            // 抵消玩家朝向的翻转，保持提示的左右位置。
+            Vector3 scale = struggleDirectionHints.localScale;
+            scale.x = Mathf.Sign(struggleDirectionHints.parent.TransformVector(Vector3.right).x);
+            struggleDirectionHints.localScale = scale;
+            struggleDirectionHints.gameObject.SetActive(true);
+        }
+    }
+
+    public void UpdateStruggleDirection(int nextDirection)
+    {
+        const float dimAlpha = 0.35f;
+        if (struggleLeftHint != null)
+        {
+            Color color = struggleLeftHint.color;
+            color.a = nextDirection < 0 ? 1f : dimAlpha;
+            struggleLeftHint.color = color;
+        }
+
+        if (struggleRightHint != null)
+        {
+            Color color = struggleRightHint.color;
+            color.a = nextDirection > 0 ? 1f : dimAlpha;
+            struggleRightHint.color = color;
+        }
+    }
 
     public void HideStruggleBar()
     {
         Struggle.SetActive(false);
+        if (struggleDirectionHints != null)
+            struggleDirectionHints.gameObject.SetActive(false);
         if (Struggle_Forbiden != null)
             Struggle_Forbiden.SetActive(false);
     }
@@ -191,6 +229,8 @@ public class UIManager : MonoBehaviour
     {
         if (DownRecover != null)
             DownRecover.SetActive(false);
+        if (struggleDirectionHints != null)
+            struggleDirectionHints.gameObject.SetActive(false);
     }//单独隐藏恢复
 
     public void UpdateDownRecoverBar(float currentTime, float maxTime)

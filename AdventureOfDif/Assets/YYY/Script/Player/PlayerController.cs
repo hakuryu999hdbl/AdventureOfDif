@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.Events;
 
 public class PlayerController : MonoBehaviour
@@ -422,6 +423,7 @@ public class PlayerController : MonoBehaviour
                                          
 
                 // ★倒地恢复UI
+                BeginRecoveryDirectionInput();
                 UIManager.instance.ShowDownRecover();
                 UIManager.instance.UpdateDownRecoverBar(
                     downTimer,
@@ -577,6 +579,10 @@ public class PlayerController : MonoBehaviour
 
     [Header("被抓挣扎")]
     public bool isStruggling;//状态似乎要和抓了就扔区别开
+    private const float StruggleDirectionThreshold = 0.5f;
+    private const int StruggleProgressPerInput = 100;
+    private int nextStruggleDirection;
+    private int heldStruggleDirection;
 
     public EnemyController catchingEnemy;
 
@@ -602,6 +608,7 @@ public class PlayerController : MonoBehaviour
         isStruggling = true;
         currentStruggle = 0;
         catchingEnemy = enemy;
+        BeginRecoveryDirectionInput();
 
         // 打开挣扎UI
         UIManager.instance.ShowStruggleBar();
@@ -635,6 +642,50 @@ public class PlayerController : MonoBehaviour
     [Header("挣扎值")]
     public int currentStruggle;
     public int maxStruggle;
+
+    private static int GetStruggleDirection(float horizontal)
+    {
+        if (Mathf.Abs(horizontal) < StruggleDirectionThreshold)
+            return 0;
+
+        return horizontal < 0f ? -1 : 1;
+    }
+
+    private void BeginRecoveryDirectionInput()
+    {
+        nextStruggleDirection = -1;
+        heldStruggleDirection = GetStruggleDirection(inputControl.Gameplay.Move.ReadValue<Vector2>().x);
+        UIManager.instance.ShowRecoveryDirectionHints(nextStruggleDirection);
+    }
+
+    private void OnRecoveryMove(InputAction.CallbackContext context)
+    {
+        bool canStruggle = isCaptured && isStruggling;
+        bool canRecover = !isCaptured && isHurt && hurtPhase == HurtPhase.Down && downTimer > 0f;
+        if (isDead || (!canStruggle && !canRecover))
+            return;
+
+        int direction = GetStruggleDirection(context.ReadValue<Vector2>().x);
+        if (direction == heldStruggleDirection)
+            return;
+
+        heldStruggleDirection = direction;
+        if (direction != nextStruggleDirection ||
+            (context.control is ButtonControl button && !button.isPressed))
+            return;
+
+        nextStruggleDirection = -nextStruggleDirection;
+        UIManager.instance.UpdateStruggleDirection(nextStruggleDirection);
+        if (canStruggle)
+        {
+            ChangeStruggle(StruggleProgressPerInput);
+        }
+        else
+        {
+            downTimer = Mathf.Max(0f, downTimer - UIManager.instance.downRecoverPerPress);
+            UIManager.instance.UpdateDownRecoverBar(downTimer, knockDownTime);
+        }
+    }
 
     public void ChangeStruggle(int amount)
     {
@@ -906,6 +957,8 @@ public class PlayerController : MonoBehaviour
 
         inputControl.Gameplay.Attack.started += OnAttackStarted;
         inputControl.Gameplay.Attack.canceled += OnAttackCanceled;
+        inputControl.Gameplay.Move.performed += OnRecoveryMove;
+        inputControl.Gameplay.Move.canceled += OnRecoveryMove;
 
 
 
@@ -962,26 +1015,8 @@ public class PlayerController : MonoBehaviour
     {
         attackPressPending = false;
 
-        // 被抓挣扎时，攻击键只负责挣扎
         if (isStruggling)
-        {
-            ChangeStruggle(100);
             return;
-        }
-
-        // ② 倒地：攻击键用于加速起身
-        if (isHurt && hurtPhase == HurtPhase.Down)
-        {
-            downTimer -= UIManager.instance.downRecoverPerPress;
-            downTimer = Mathf.Max(downTimer, 0f);
-
-            UIManager.instance.UpdateDownRecoverBar(
-                downTimer,
-                knockDownTime
-            );
-
-            return;
-        }
 
         if (isDead || isCaptured || isHurt)
             return;
