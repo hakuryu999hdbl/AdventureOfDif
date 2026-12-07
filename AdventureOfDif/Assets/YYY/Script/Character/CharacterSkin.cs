@@ -398,6 +398,13 @@ public class CharacterSkin : MonoBehaviour
         }
     }//抓取碰撞体消失
 
+    public void OnCapturedThrowStart()
+    {
+        if (enemyController != null && enemyController.isCatching &&
+            enemyController.capturedPlayer != null)
+            enemyController.capturedPlayer.characterSkin.HideSkeleton();
+    }
+
     public void OnThrowCapturedPlayer() 
     {
         if (enemyController != null)

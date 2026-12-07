@@ -19,6 +19,11 @@ public class Catch : MonoBehaviour
         if (enemy.isDead) return;
         if (enemy.isCatching) return;
         if (Time.time < enemy.nextCatchTime) return;
+        if (!enemy.IsCatchAnimationReady())
+        {
+            gameObject.SetActive(false);
+            return;
+        }
 
         if (!other.CompareTag("Player")) return;
 

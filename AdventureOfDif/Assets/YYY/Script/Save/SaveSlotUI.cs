@@ -11,7 +11,6 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
     public string slotName; // "CurrentPlayer1", "CurrentPlayer2", "CurrentPlayer3"
 
     public Text nameText, timeText;
-    //public Text nextAreaIdText;//位于区域？
     public Image thumbnail;
 
 
@@ -40,9 +39,10 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
             SaveData data = SaveManager.LoadGame(slotName);
             nameText.text = slotName;
             timeText.text = data.saveTime;
-            //nextAreaIdText.text = data.NextAreaId;
-
-            thumbnail.sprite = Thumbnail_1; // 以后可以换成 data.thumbnail
+            Sprite areaThumbnail = menuManager.GetSaveAreaThumbnail(data.NextAreaId);
+            if (areaThumbnail == null && string.IsNullOrEmpty(data.NextAreaId))
+                areaThumbnail = Thumbnail_1;
+            thumbnail.sprite = areaThumbnail != null ? areaThumbnail : defaultThumbnail;
 
             X_Button.SetActive(true);
         }
@@ -52,10 +52,7 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
 
             nameText.text = "Unnamed";
             timeText.text = "--------------------";
-            //nextAreaIdText.text = "";
-
-
-            thumbnail.sprite = defaultThumbnail; // 以后可以换成 data.thumbnail
+            thumbnail.sprite = defaultThumbnail;
 
             X_Button.SetActive(false);
 
@@ -75,7 +72,7 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
             GameFlowData.CurrentPlayer = slotName;//临时储存当前是哪个档
 
             // 跳转游戏主场景
-            menuManager.StartGame();
+            menuManager.StartGame(data.NextAreaId);
 
         }
         else

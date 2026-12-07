@@ -94,6 +94,12 @@ public class EnemyController : MonoBehaviour
         {
             StopMove();
 
+            if (capturedPlayer != null && !captureLoopStarted && Time.time >= captureAnimationDeadline)
+            {
+                Debug.LogWarning("抓取后未收到动画确认，已释放玩家。", this);
+                CatchAnimationOver();
+            }
+
             return;
         }//抓住玩家期间禁止移动
 
@@ -483,6 +489,22 @@ public class EnemyController : MonoBehaviour
     public float nextCatchTime;
 
     public GameObject Catch_Collider;//让动画产生，防止bug
+    private const float CaptureAnimationTimeout = 1.5f;
+    private float captureAnimationDeadline;
+    private bool captureLoopStarted;
+
+    public bool IsCatchAnimationReady()
+    {
+        int layer = anim.GetLayerIndex("Attack Layer");
+        if (layer < 0)
+            return false;
+
+        AnimatorStateInfo state = anim.IsInTransition(layer)
+            ? anim.GetNextAnimatorStateInfo(layer)
+            : anim.GetCurrentAnimatorStateInfo(layer);
+        return state.IsName("Attack Layer.attack_ready_1") ||
+            (this is Enemy_3 && state.IsName("Attack Layer.attack_ready_2"));
+    }
 
     public virtual void StartCatchPlayer(PlayerController player)
     {
@@ -505,6 +527,8 @@ public class EnemyController : MonoBehaviour
 
         isCatching = true;
         capturedPlayer = player;
+        captureLoopStarted = false;
+        captureAnimationDeadline = Time.time + CaptureAnimationTimeout;
 
         // ★就是这里记录“谁抓住了玩家”
         player.catchingEnemy = this;
@@ -517,9 +541,10 @@ public class EnemyController : MonoBehaviour
 
         if (Catch_Collider != null)
             Catch_Collider.SetActive(false);
+        if (catchCollider != null)
             catchCollider.ResetCatch();
 
-        player.EnterCapturedState();//玩家进入透明
+        player.EnterCapturedState();
 
         frameEvents._Attack_pick();//抓取声音
 
@@ -573,6 +598,7 @@ public class EnemyController : MonoBehaviour
         PlayerController player = capturedPlayer;
         isCatching = false;
         capturedPlayer = null;
+        anim.ResetTrigger("catchSuccess");
 
         if (player != null)
         {
@@ -603,6 +629,7 @@ public class EnemyController : MonoBehaviour
         if (!isCatching || capturedPlayer == null)
             return;
 
+        captureLoopStarted = true;
         capturedPlayer.StartStruggle(this);
     }//开启挣扎
 

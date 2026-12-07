@@ -663,9 +663,22 @@ public class DialogSystem : MonoBehaviour
 
     private void ShowChoices(int firstQuestion)
     {
+        if (avgChoice.isActiveAndEnabled)
+            return;
+
         StopAllCoroutines();
         CancelInvoke(nameof(Read));
+        textFinished = true;
+        cancelTyping = false;
         textLabel.text = "";
+
+        // 跳过可能发生在 Dif 的第一句之前，选项界面需要自行准备立绘。
+        if (!Sin_Image.gameObject.activeSelf)
+            Sin_Image.sprite = Sin_Normal;
+        SetActiveSpeaker("Sin");
+        Dif_Image.sprite = Dif_Doubt;
+        SetActiveSpeaker("Dif");
+
         int language = PlayerPrefs.GetInt("language", 0);
         avgChoice.OpenChoice(animation_number, firstQuestion, GetChoiceLabels(firstQuestion, language));
     }

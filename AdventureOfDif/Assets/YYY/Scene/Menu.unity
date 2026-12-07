@@ -4461,6 +4461,19 @@ MonoBehaviour:
   Save_1: {fileID: 270279378}
   Save_2: {fileID: 70459370}
   Save_3: {fileID: 1853101477}
+  area01Thumbnail: {fileID: -6612624509384279652, guid: dbe65b3b80a7caa44a0f98ab1e0de26e,
+    type: 3}
+  area02Thumbnail: {fileID: 8812330795666330809, guid: c0feda0346c54db4c805c78697074d50,
+    type: 3}
+  area03Thumbnail: {fileID: 7657041970361405774, guid: 7c52bccdb80348d4eb1621e676f2272e,
+    type: 3}
+  area04Thumbnail: {fileID: 1080754989339479420, guid: 6f899b7ccb6f0044a96d9d5b7d21b6e0,
+    type: 3}
+  area05Thumbnail: {fileID: 284331022143843345, guid: 9b35bd70e55308d4f86749c768b40e22,
+    type: 3}
+  area06Thumbnail: {fileID: 6136442800370290762, guid: 5fa4b02c2b1836646a2d5a7aa9952084,
+    type: 3}
+  area07Thumbnail: {fileID: 21300000, guid: 8d2e80d0384c8054ca9924eb1af3aec7, type: 3}
 --- !u!1 &803876084
 GameObject:
   m_ObjectHideFlags: 0

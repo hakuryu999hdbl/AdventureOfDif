@@ -48,9 +48,16 @@ public class AreaExit : MonoBehaviour, IInteractable
             return;
         }
 
-        isLoading = true;
         GameFlowData.nextAreaId = ExitName;
+        string currentSlot = GameFlowData.CurrentPlayer;
+        if (!string.IsNullOrEmpty(currentSlot))
+        {
+            SaveData saveData = SaveManager.LoadGame(currentSlot);
+            saveData.NextAreaId = GameFlowData.nextAreaId;
+            SaveManager.SaveGame(saveData);
+        }
 
+        isLoading = true;
         if (ShopNumber == 0)
         {
             RoomGenerator.instance.LoadNextArea();

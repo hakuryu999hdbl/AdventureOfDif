@@ -21,7 +21,7 @@ public class RoomGenerator : MonoBehaviour
         //根据当前临时存档读取位置
         switch (GameFlowData.nextAreaId) 
         {
-            default:
+            //default:
             //大路
             case "Area01_1":
             case "Area01_2":
@@ -58,7 +58,7 @@ public class RoomGenerator : MonoBehaviour
                 SetArea(4);
                 break;
 
-            //default:
+            default:
             //健身房大厅
             case "Area06_1":
             case "Area06_2":

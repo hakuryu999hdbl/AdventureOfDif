@@ -175,8 +175,14 @@ public class MenuManager : MonoBehaviour
 
     public void StartGame()
     {
+        StartGame(null);
+    }
+
+    public void StartGame(string nextAreaId)
+    {
 
         GameFlowData.ClearRunData();//进入新游戏前清空状态（假如有离开菜单回主菜单，再度重新进入游戏路径）
+        GameFlowData.nextAreaId = string.IsNullOrEmpty(nextAreaId) ? "Area01_1" : nextAreaId;
 
         FindFirstObjectByType<SceneTransitionController>().StartGame("YYY");
 
@@ -670,6 +676,36 @@ public class MenuManager : MonoBehaviour
     public SaveSlotUI CurrentSaveSlotUI;
     public SaveSlotUI Save_1, Save_2, Save_3;
 
+    [Header("存档区域缩略图")]
+    [SerializeField] private Sprite area01Thumbnail;
+    [SerializeField] private Sprite area02Thumbnail;
+    [SerializeField] private Sprite area03Thumbnail;
+    [SerializeField] private Sprite area04Thumbnail;
+    [SerializeField] private Sprite area05Thumbnail;
+    [SerializeField] private Sprite area06Thumbnail;
+    [SerializeField] private Sprite area07Thumbnail;
+
+    public Sprite GetSaveAreaThumbnail(string nextAreaId)
+    {
+        // 未记录区域的旧存档从 Area01 开始。
+        string areaId = string.IsNullOrEmpty(nextAreaId) ? "Area01" : nextAreaId;
+        int separatorIndex = areaId.IndexOf('_');
+        if (separatorIndex >= 0)
+            areaId = areaId.Substring(0, separatorIndex);
+
+        switch (areaId)
+        {
+            case "Area01": return area01Thumbnail;
+            case "Area02": return area02Thumbnail;
+            case "Area03": return area03Thumbnail;
+            case "Area04": return area04Thumbnail;
+            case "Area05": return area05Thumbnail;
+            case "Area06": return area06Thumbnail;
+            case "Area07": return area07Thumbnail;
+            default: return null;
+        }
+    }
+
 
     public void OnConfirmNameInput()
     {
@@ -677,9 +713,10 @@ public class MenuManager : MonoBehaviour
         {
 
             // 新建存档
-            SaveData newData = new SaveData(CurrentSaveSlotUI.slotName);
-
-            newData.slotName = CurrentSaveSlotUI.slotName;//记住档的名字
+            SaveData newData = new SaveData(CurrentSaveSlotUI.slotName)
+            {
+                NextAreaId = "Area06_1"
+            };
 
 
             SaveManager.SaveGame(newData);

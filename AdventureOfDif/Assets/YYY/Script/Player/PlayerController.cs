@@ -56,7 +56,8 @@ public class PlayerController : MonoBehaviour
 
     public void FixedUpdate()
     {
-        if (isCaptured && (catchingEnemy == null || catchingEnemy.isDead || catchingEnemy.capturedPlayer != this))
+        if (isCaptured && (catchingEnemy == null || !catchingEnemy.isActiveAndEnabled ||
+            catchingEnemy.isDead || catchingEnemy.capturedPlayer != this))
             ExitCapturedState(Vector2.zero);
 
         if (isCritical)
@@ -81,7 +82,7 @@ public class PlayerController : MonoBehaviour
             }//被捕获
 
             // 只要已经处于抓取循环，就增长淫乱值
-            if (isCaptured )
+            if (isCaptured && captureLoopStarted)
             {
                 ChangeSex(-2);
             }
@@ -527,6 +528,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("被敌人抓取")]
     public bool isCaptured;
+    private bool captureLoopStarted;
     public Collider2D playerCollider;
 
     public void EnterCapturedState()
@@ -545,14 +547,12 @@ public class PlayerController : MonoBehaviour
 
 
         isCaptured = true;
+        captureLoopStarted = false;
         attackPressPending = false;
 
         inputDirection = Vector2.zero;
         rb.velocity = Vector2.zero;
 
-
-        //玩家透明
-        characterSkin.HideSkeleton();
 
         // 如果还有攻击/投掷状态，全部清掉
         isAttack = false;
@@ -564,6 +564,7 @@ public class PlayerController : MonoBehaviour
     public void ExitCapturedState(Vector2 throwForce)
     {
         isCaptured = false;
+        captureLoopStarted = false;
 
         //玩家变回不透明
         characterSkin.ShowSkeleton();
@@ -588,6 +589,12 @@ public class PlayerController : MonoBehaviour
 
     public void StartStruggle(EnemyController enemy)
     {
+        if (!isCaptured || catchingEnemy != enemy)
+            return;
+
+        captureLoopStarted = true;
+        characterSkin.HideSkeleton();
+
         // 死亡状态只能等待淫乱值满，不能挣扎
         if (isDead)
         {
