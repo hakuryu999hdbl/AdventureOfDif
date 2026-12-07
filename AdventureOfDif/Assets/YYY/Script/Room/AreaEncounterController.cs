@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum EncounterAreaId
@@ -120,18 +120,11 @@ public class AreaEncounterController : MonoBehaviour
                     introDialogue.TriggerAVG();
                 }
 
-
-
-
-
-
-
-
-
-
-
-                RoomGenerator.instance.GoGo.SetActive(true);//提示清理完毕
                 UnlockExits();
+                if (ui.CurrentChooseMenu == UIManager.AvgMenuState)
+                    yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
+
+                RoomGenerator.instance.stageClearBanner?.Play();
                 yield break;
             }
         }

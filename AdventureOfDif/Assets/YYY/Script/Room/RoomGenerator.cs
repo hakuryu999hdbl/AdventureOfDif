@@ -352,10 +352,10 @@ public class RoomGenerator : MonoBehaviour
 
 
     /// <summary>
-    /// 前进提示
+    /// 清场提示
     /// </summary>
     #region
-    public GameObject GoGo;
+    public StageClearBanner stageClearBanner;
     #endregion
 
 
