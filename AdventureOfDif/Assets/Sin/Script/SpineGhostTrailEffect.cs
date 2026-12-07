@@ -29,8 +29,6 @@ public class SpineGhostTrail : MonoBehaviour
 
     // 状态记录
     private Vector3 lastSpawnPosition;
-    private Vector3 lastFramePosition;
-    private bool isFacingRight = true;
     private float attackTimer; // 专门用于攻击状态的计时器
 
     private class GhostInstance {
@@ -51,7 +49,6 @@ public class SpineGhostTrail : MonoBehaviour
         propBlock = new MaterialPropertyBlock();
         
         lastSpawnPosition = transform.position;
-        lastFramePosition = transform.position;
 
         // 初始化攻击状态的 Hash，提高查询效率
         foreach (var name in attackStateNames) {
@@ -80,14 +77,7 @@ public class SpineGhostTrail : MonoBehaviour
     }
 
     void Update() {
-        // 1. 判定当前朝向 (仅在有位移时更新)
-        float moveDeltaX = transform.position.x - lastFramePosition.x;
-        if (Mathf.Abs(moveDeltaX) > 0.001f) {
-            isFacingRight = moveDeltaX > 0;
-        }
-        lastFramePosition = transform.position;
-
-        // 2. 检测当前是否处于攻击状态
+        // 检测当前是否处于攻击状态
         bool isAttacking = CheckIfAttacking();
 
         if (isAttacking) {
@@ -108,7 +98,7 @@ public class SpineGhostTrail : MonoBehaviour
             }
         }
 
-        // 3. 更新残影表现
+        // 更新残影表现
         UpdateGhosts();
     }
 
@@ -130,12 +120,12 @@ public class SpineGhostTrail : MonoBehaviour
         if (ghost.mf.sharedMesh != null) Destroy(ghost.mf.sharedMesh);
         ghost.mf.mesh = Instantiate(mainMeshFilter.sharedMesh);
 
-        ghost.go.transform.position = transform.position;
-        Vector3 newScale = transform.localScale;
-        // 关键：这里会沿用上一次 moveDeltaX 确定的 isFacingRight
-        newScale.x = isFacingRight ? Mathf.Abs(newScale.x) : -Mathf.Abs(newScale.x);
-        ghost.go.transform.localScale = newScale;
-        ghost.go.transform.rotation = transform.rotation;
+        Quaternion rotation = transform.rotation;
+        // 去掉世界旋转，提取带符号的缩放，保留角色父节点的镜像。
+        Matrix4x4 signedScale = Matrix4x4.Rotate(Quaternion.Inverse(rotation)) * transform.localToWorldMatrix;
+        Transform ghostTransform = ghost.go.transform;
+        ghostTransform.SetPositionAndRotation(transform.position, rotation);
+        ghostTransform.localScale = new Vector3(signedScale.m00, signedScale.m11, signedScale.m22);
 
         ghost.mr.sortingLayerID = mainMeshRenderer.sortingLayerID;
         ghost.mr.sortingOrder = mainMeshRenderer.sortingOrder ;//这里暂时一致
