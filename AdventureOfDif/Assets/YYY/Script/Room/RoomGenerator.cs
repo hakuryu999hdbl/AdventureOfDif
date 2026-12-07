@@ -43,7 +43,7 @@ public class RoomGenerator : MonoBehaviour
                 SetArea(2);
                 break;
 
-           
+            default:
             //小巷
             case "Area04_1":
             case "Area04_2":
@@ -58,7 +58,7 @@ public class RoomGenerator : MonoBehaviour
                 SetArea(4);
                 break;
 
-            default:
+            //default:
             //健身房大厅
             case "Area06_1":
             case "Area06_2":

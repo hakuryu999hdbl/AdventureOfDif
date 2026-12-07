@@ -8,6 +8,39 @@ using System.Linq;
 
 public static class SaveManager
 {
+    public static bool IsEncounterCleared(EncounterAreaId areaId, int encounterNumber)
+    {
+        string slotName = GameFlowData.CurrentPlayer;
+        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
+            return false;
+
+        SaveData data = LoadGame(slotName);
+        return data.ClearedEncounters?.Contains(EncounterKey(areaId, encounterNumber)) == true ||
+            data.ClearedEncounterAreas?.Contains(areaId) == true;
+    }
+
+    public static void SaveEncounterClear(EncounterAreaId areaId, int encounterNumber)
+    {
+        string slotName = GameFlowData.CurrentPlayer;
+        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
+            return;
+
+        SaveData data = LoadGame(slotName);
+        string key = EncounterKey(areaId, encounterNumber);
+        if (data.ClearedEncounters == null)
+            data.ClearedEncounters = new List<string>();
+        if (data.ClearedEncounters.Contains(key))
+            return;
+
+        data.ClearedEncounters.Add(key);
+        SaveGame(data);
+    }
+
+    private static string EncounterKey(EncounterAreaId areaId, int encounterNumber)
+    {
+        return $"{(int)areaId}_{encounterNumber}";
+    }
+
     private static string GetPath(string saveName)
     {
         return Application.persistentDataPath + "/" + saveName + ".json";

@@ -91,9 +91,17 @@ public class Character : MonoBehaviour, IDamageable
 
      
 
-        if (currentHealth - attacker.damage > 0)
+        float healthAfterHit = currentHealth - attacker.damage;
+        if (enemy is Boss_1 boss && boss.BossController_1 != null)
         {
-            currentHealth -= attacker.damage;
+            healthAfterHit = boss.BossController_1.LimitHealthAfterHit(healthAfterHit);
+            if (healthAfterHit >= currentHealth)
+                return false;
+        }
+
+        if (healthAfterHit > 0)
+        {
+            currentHealth = healthAfterHit;
             TriggerInvulnerable();//打开无敌时间
 
             // 命中反馈和受击动作分别由事件和控制器处理。

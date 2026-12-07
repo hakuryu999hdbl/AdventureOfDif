@@ -46,18 +46,11 @@ public class AreaEncounterController : MonoBehaviour
     private List<GameObject> aliveEnemies = new List<GameObject>();
 
     private bool areaActivated = false;//是否被触发一遍
-    private string EncounterKey => $"{(int)areaId}_{encounterNumber}";
 
     private void Awake()
     {
         // 区域实例化时先恢复清敌状态，再让碰撞回调处理玩家进入。
-        string slotName = GameFlowData.CurrentPlayer;
-        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
-            return;
-
-        SaveData saveData = SaveManager.LoadGame(slotName);
-        if (saveData.ClearedEncounters?.Contains(EncounterKey) != true &&
-            saveData.ClearedEncounterAreas?.Contains(areaId) != true)
+        if (!SaveManager.IsEncounterCleared(areaId, encounterNumber))
             return;
 
         areaActivated = true;
@@ -160,7 +153,7 @@ public class AreaEncounterController : MonoBehaviour
             while (aliveEnemies.Count > 0);
         }
 
-        SaveEncounterClear();
+        SaveManager.SaveEncounterClear(areaId, encounterNumber);
 
         UIManager ui = UIManager.instance;
         OpenAVG introDialogue = ui.clearAVG;
@@ -180,22 +173,6 @@ public class AreaEncounterController : MonoBehaviour
             yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
 
         RoomGenerator.instance.stageClearBanner?.Play();
-    }
-
-    private void SaveEncounterClear()
-    {
-        string slotName = GameFlowData.CurrentPlayer;
-        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
-            return;
-
-        SaveData saveData = SaveManager.LoadGame(slotName);
-        if (saveData.ClearedEncounters == null)
-            saveData.ClearedEncounters = new List<string>();
-        if (saveData.ClearedEncounters.Contains(EncounterKey))
-            return;
-
-        saveData.ClearedEncounters.Add(EncounterKey);
-        SaveManager.SaveGame(saveData);
     }
 
     private void UnlockExits()

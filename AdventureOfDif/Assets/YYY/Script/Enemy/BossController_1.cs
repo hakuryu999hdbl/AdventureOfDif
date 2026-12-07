@@ -12,7 +12,8 @@ public class BossController_1 : MonoBehaviour
         Phase1_Battle,
         Phase2_Summon,
         Phase3_Barrage,
-        Dead
+        Dead,
+        ReturningFromBarrage
     }
 
     [Header("Boss位置")]
@@ -22,6 +23,12 @@ public class BossController_1 : MonoBehaviour
     public Boss_1 boss;
     public Character bossCharacter;
     public Transform BossTransform;
+
+    [Header("区域清敌存档")]
+    [SerializeField] private EncounterAreaId areaId;
+    [SerializeField, Min(1)] private int encounterNumber = 1;
+    [SerializeField, Tooltip("拖入两个 AreaExit 所属的 Go 根物体。")]
+    private GameObject[] exits;
 
     [Header("AVG")]
     [SerializeField] private int introDialogue;
@@ -33,20 +40,18 @@ public class BossController_1 : MonoBehaviour
 
 
     [Header("阶段循环")]
-    public float[] phaseHealthRates = { 0.7f, 0.3f };
+    public float[] phaseHealthRates = { 0.75f, 0.5f, 0.25f };
 
     // 当前已经触发到第几次血量循环
     private int phaseCycleIndex = 0;
 
-    // 当前这个 Phase2 是循环里的第几个 2
-    // 0 = 1后面的2
-    // 1 = 3后面的2
-    private int phase2Step = 0;
+    [System.Serializable]
+    private sealed class MinionWave
+    {
+        public GameObject[] enemies;
+    }
 
-
-
-
-    public GameObject[] minionPrefabs;
+    [SerializeField] private MinionWave[] minionWaves;
     public Transform[] minionSpawnPoints;
 
     private List<GameObject> aliveMinions = new List<GameObject>();
@@ -92,26 +97,25 @@ public class BossController_1 : MonoBehaviour
     // =========================
     void CheckPhase1()
     {
-        // 两次血量阶段都已经触发完
-        if (phaseCycleIndex >= phaseHealthRates.Length)
+        if (minionWaves == null || phaseCycleIndex >= phaseHealthRates.Length || phaseCycleIndex >= minionWaves.Length)
             return;
 
-        float healthRate =
-            bossCharacter.currentHealth /
-            bossCharacter.maxHealth;
-
-        if (healthRate <= phaseHealthRates[phaseCycleIndex])
+        if (bossCharacter.currentHealth <= bossCharacter.maxHealth * phaseHealthRates[phaseCycleIndex])
         {
-            // 进入这一轮的第一个 Phase2
-            phase2Step = 0;
-
-            // 先推进循环，防止回来后再次触发同一个血量点
             phaseCycleIndex++;
 
             StartPhase2();
         }
     }
 
+    public float LimitHealthAfterHit(float healthAfterHit)
+    {
+        if (minionWaves == null || phaseCycleIndex >= phaseHealthRates.Length || phaseCycleIndex >= minionWaves.Length)
+            return healthAfterHit;
+
+        float threshold = bossCharacter.maxHealth * phaseHealthRates[phaseCycleIndex];
+        return Mathf.Min(bossCharacter.currentHealth, Mathf.Max(healthAfterHit, threshold));
+    }
 
     // =========================
     // Phase 2
@@ -238,7 +242,11 @@ public class BossController_1 : MonoBehaviour
 
     public void SpawnMinions()
     {
+        if (currentPhase != BossPhase.Phase2_Summon || minionsSpawned)
+            return;
+
         aliveMinions.Clear();
+        GameObject[] minionPrefabs = minionWaves[phaseCycleIndex - 1].enemies;
 
         for (int i = 0; i < minionPrefabs.Length; i++)
         {
@@ -296,27 +304,27 @@ public class BossController_1 : MonoBehaviour
 
     void EndPhase3()
     {
-        StartPhase2();
+        currentPhase = BossPhase.ReturningFromBarrage;
+        // 弹幕动画所在状态没有 jumpIn 触发器转换，直接进入原有回场动画。
+        boss.anim.Play("Skill Layer.jump_In", boss.anim.GetLayerIndex("Skill Layer"), 0f);
     }
 
 
     public void FinishPhase2()
     {
+        if (currentPhase != BossPhase.Phase2_Summon && currentPhase != BossPhase.ReturningFromBarrage)
+            return;
+
         boss.isBossAir = false;
         boss.shadow.gameObject.SetActive(true);
 
-        // 第一轮2结束
-        // 1 → 2 → 3
-        if (phase2Step == 0)
+        // 前两波结束后保留弹幕，最后一波结束后直接回到地面战斗。
+        if (currentPhase == BossPhase.Phase2_Summon && phaseCycleIndex < minionWaves.Length)
         {
-            phase2Step = 1;
-
             StartPhase3();
             return;
         }
 
-        // 第二轮2结束
-        // 3 → 2 → 1
         currentPhase = BossPhase.Phase1_Battle;
 
         boss.EnterBattleState();
@@ -331,8 +339,23 @@ public class BossController_1 : MonoBehaviour
 
     public PlayerController player;
 
+    private void Awake()
+    {
+        bool cleared = SaveManager.IsEncounterCleared(areaId, encounterNumber);
+        if (cleared)
+        {
+            currentPhase = BossPhase.Dead;
+            BossTransform.gameObject.SetActive(false);
+        }
+
+        SetExitsActive(cleared);
+    }
+
     private void Start()
     {
+        if (currentPhase == BossPhase.Dead)
+            return;
+
         player = RoomGenerator.instance.player;
         cameraControl = RoomGenerator.instance.cameraControl;
 
@@ -355,8 +378,11 @@ public class BossController_1 : MonoBehaviour
             return;
 
         currentPhase = BossPhase.Dead;
+        SaveManager.SaveEncounterClear(areaId, encounterNumber);
         if (defeatedDialogue > 0)
             StartCoroutine(PlayDefeatedDialogue());
+        else
+            SetExitsActive(true);
     }
 
     private IEnumerator PlayDefeatedDialogue()
@@ -364,9 +390,19 @@ public class BossController_1 : MonoBehaviour
         UIManager ui = UIManager.instance;
         yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
         ui.OpenAVG(defeatedDialogue, pauseEnemiesImmediately: true);
+        yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
+        SetExitsActive(true);
     }
 
+    private void SetExitsActive(bool active)
+    {
+        if (exits == null)
+            return;
 
-
-
+        foreach (GameObject exit in exits)
+        {
+            if (exit != null)
+                exit.SetActive(active);
+        }
+    }
 }
