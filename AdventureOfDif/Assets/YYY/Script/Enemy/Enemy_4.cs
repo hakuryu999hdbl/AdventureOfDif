@@ -38,6 +38,7 @@ public class Enemy_4 : EnemyController
         base.Update();
 
         UpdateBlockRecovery();
+        UpdateBlockUI();
     }
 
     public override bool TryHandleIncomingAttack(Attack attack)
@@ -110,39 +111,15 @@ public class Enemy_4 : EnemyController
 
 
 
-        if (currentBlockValue >= maxBlockValue)
-        {
-            currentBlockValue = maxBlockValue;
-
-            UpdateBlockUI();
-            return;
-        }
-
-
-
-        currentBlockValue =
-            Mathf.Min(currentBlockValue, maxBlockValue);
-
-
-        UpdateBlockUI();
+        currentBlockValue = Mathf.Min(currentBlockValue, maxBlockValue);
     }
 
     private void UpdateBlockUI()
     {
-        blockBarFill.fillAmount =
-                 currentBlockValue / maxBlockValue;
-
-        if (currentBlockValue <= 0f)
-        {
-            blockBarRoot.SetActive(false);
-            return;
-
-        }//只要没防御就隐藏
-
+        blockBarFill.fillAmount = maxBlockValue > 0f ? currentBlockValue / maxBlockValue : 0f;
         blockBarRoot.SetActive(
-                 currentBlockValue < maxBlockValue ||
-                 isBlocking
-             );
+            !isCatching && !isDead && currentBlockValue > 0f &&
+            (currentBlockValue < maxBlockValue || isBlocking));
     }
 
     // 防御动画事件：

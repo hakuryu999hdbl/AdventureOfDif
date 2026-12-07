@@ -8,6 +8,8 @@ public class SaveData
     public string slotName = "CurrentPlayer"; //存档名称名字
     public string saveTime;// 存档时间（字符串）
     public string NextAreaId;//当前区域位置(进入该场景时保存)
+    public List<EncounterAreaId> ClearedEncounterAreas = new List<EncounterAreaId>(); // 兼容按整区清敌的旧存档
+    public List<string> ClearedEncounters = new List<string>();
 
 
     public int Money;

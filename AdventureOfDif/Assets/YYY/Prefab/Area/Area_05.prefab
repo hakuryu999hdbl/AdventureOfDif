@@ -2996,16 +2996,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fb738f29edf3304c8f69287bb8ffbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  areaId: 5
+  encounterNumber: 1
+  avgTriggersToDisableOnRevisit:
+  - {fileID: 4579956021201281654}
   Go:
   - {fileID: 7611396326290369556}
   - {fileID: 556939996733365836}
   - {fileID: 2190411835716699902}
+  - {fileID: 6457628797055896141}
+  postClearDialogue: 0
   enemyPrefabs:
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
   spawnPoints:
   - {fileID: 2296721515652213753}
   - {fileID: 5551093783468172697}
+  enemy5LoopPoints: []
 --- !u!61 &6098421045953107158
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5770,6 +5777,12 @@ PrefabInstance:
 --- !u!4 &161193209635892167 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9184936702893522623, guid: ef2290044b76ca64b990f0a4967ae4b1,
+    type: 3}
+  m_PrefabInstance: {fileID: 9028555183791478136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6457628797055896141 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2654243300189314869, guid: ef2290044b76ca64b990f0a4967ae4b1,
     type: 3}
   m_PrefabInstance: {fileID: 9028555183791478136}
   m_PrefabAsset: {fileID: 0}

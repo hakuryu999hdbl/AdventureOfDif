@@ -2021,6 +2021,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fb738f29edf3304c8f69287bb8ffbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  areaId: 4
+  avgTriggersToDisableOnRevisit: []
   Go:
   - {fileID: 1846613206743145644}
   postClearDialogue: 0
@@ -7946,8 +7948,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fb738f29edf3304c8f69287bb8ffbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  areaId: 4
+  avgTriggersToDisableOnRevisit: []
   Go:
   - {fileID: 8624076683744521824}
+  encounterNumber: 2
   postClearDialogue: 0
   enemyPrefabs:
   - {fileID: 1745234303257194375, guid: c6c03b58ab37e854e97fcdda26d40737, type: 3}

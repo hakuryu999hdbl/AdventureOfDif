@@ -1499,7 +1499,9 @@ MonoBehaviour:
   introDialogue: 501
   defeatedDialogue: 502
   currentPhase: 0
-  phase2HealthRate: 0.7
+  phaseHealthRates:
+  - 0.7
+  - 0.3
   minionPrefabs:
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
@@ -1674,9 +1676,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fb738f29edf3304c8f69287bb8ffbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  areaId: 3
+  avgTriggersToDisableOnRevisit: []
   Go:
   - {fileID: 2877831790504476523}
   - {fileID: 3075428834349337108}
+  postClearDialogue: 0
   enemyPrefabs:
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
@@ -1684,6 +1689,7 @@ MonoBehaviour:
   spawnPoints:
   - {fileID: 624595013112150264}
   - {fileID: 4773439151434238297}
+  enemy5LoopPoints: []
 --- !u!61 &5576406755039208874
 BoxCollider2D:
   m_ObjectHideFlags: 0
