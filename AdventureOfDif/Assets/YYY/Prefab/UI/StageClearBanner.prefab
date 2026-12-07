@@ -74,6 +74,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a7359b994794322a76d22c9fa476cb8, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  title: {fileID: 4003}
+  stageClearTitle: {fileID: 2800000, guid: fc4ea3d5a5c3489eb74e55ead2ba67cb, type: 3}
+  waveTitles:
+  - {fileID: 2800000, guid: 33efcf60e0d837c4c8270a9f6a4c0547, type: 3}
+  - {fileID: 2800000, guid: 62e8ad2c3ef9a3c459baf12c90cb06db, type: 3}
+  finalWaveTitle: {fileID: 2800000, guid: b467b9b89fc78f947a0b63252c62ef81, type: 3}
 --- !u!1 &2000
 GameObject:
   m_ObjectHideFlags: 0
