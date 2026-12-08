@@ -2670,8 +2670,8 @@ MonoBehaviour:
   - {fileID: 7939144244331261107}
   - {fileID: 2587301577148639434}
   - {fileID: 3446958877669418270}
-  interval: 0.3
-  warningTime: 1
+  localInterval: 0.13
+  localWarningTime: 0.38
 --- !u!1 &8961157659259006326
 GameObject:
   m_ObjectHideFlags: 0

@@ -130,8 +130,8 @@ public class BossController_1 : MonoBehaviour
         player.DisableGameplayInput();
         player.rb.velocity = Vector2.zero;
 
-        // 镜头看Boss
-        cameraControl.SetFollowTarget(BossTransform);
+        // 演出只移动动画对象，镜头跟随实际显示的 Boss。
+        cameraControl.SetFollowTarget(boss.anim.transform);
 
 
 
@@ -169,6 +169,7 @@ public class BossController_1 : MonoBehaviour
         boss.ClearHitState();
 
         currentBarrageRound = 0;
+        boss.Barrage.SetActive(false);
 
         // 第一站左边
         barrageGoingRight = false;
@@ -205,18 +206,35 @@ public class BossController_1 : MonoBehaviour
 
 
     }
+    public void PlayBarrageSweep(BossBarrage barrage)
+    {
+        Transform from = barrageGoingRight ? barrageRightPoint : barrageLeftPoint;
+        Transform to = barrageGoingRight ? barrageLeftPoint : barrageRightPoint;
+        barrage.PlaySweep(from.position, to.position);
+    }
+
     public void BarrageAttackOver()
     {
         if (currentPhase != BossPhase.Phase3_Barrage)
             return;
 
         currentBarrageRound++;
+        StartCoroutine(FinishBarrageRound());
+    }
+
+    private IEnumerator FinishBarrageRound()
+    {
+        BossBarrage barrage = boss.Barrage.GetComponent<BossBarrage>();
+        yield return new WaitWhile(() => barrage.IsPlaying);
+
+        if (currentPhase != BossPhase.Phase3_Barrage)
+            yield break;
 
         // 达到次数，结束Phase3
         if (currentBarrageRound >= barrageRoundCount)
         {
             EndPhase3();
-            return;
+            yield break;
         }
 
         // 下一次换另一边

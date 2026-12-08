@@ -13,9 +13,11 @@ public class Boss_1 : EnemyController
 
     public void ShowBarrage() 
     {
-
-        Barrage.SetActive(true);
-
+        BossBarrage barrage = Barrage.GetComponent<BossBarrage>();
+        if (BossController_1 != null && BossController_1.currentPhase == BossController_1.BossPhase.Phase3_Barrage)
+            BossController_1.PlayBarrageSweep(barrage);
+        else
+            barrage.PlayLocal();
     }
 
 
@@ -31,15 +33,7 @@ public class Boss_1 : EnemyController
     // Boss跳上卡车
     public void MoveBossToTruck()
     {
- 
-
-        anim.gameObject.transform.position = BossController_1.truckPoint.transform.position;
-
-
-
-        //镜头拉相机
-        BossController_1.cameraControl.SetFollowTarget(BossController_1.truckPoint);
-
+        anim.transform.position = BossController_1.truckPoint.position;
         Invoke(nameof(SunmonEnemy), 1f);
     }
 
