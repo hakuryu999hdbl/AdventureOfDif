@@ -28,7 +28,7 @@ Shader "DifShader/SHD_UI_TransformScene"
         _DetaiTex("中央圆圈贴图", 2D) = "black" {}
         _Color2("中央圆圈颜色", Color) = (1,1,1,0)
         _Float5("中央圆圈的大小", Range( 0 , 10)) = 1
-        _Float6("中央圆圈的位移x", Range( -3 , 3)) = 0
+        _Float6("中央圆圈的位移x", Range( -10 , 3)) = 0
         _Float7("中央圆圈的位移y", Range( -3 , 3)) = 0
 
     }
@@ -253,7 +253,7 @@ Node;AmplifyShaderEditor.Vector2Node;26;-3056,-624;Inherit;False;Constant;_运�
 Node;AmplifyShaderEditor.RangedFloatNode;34;-3152,-784;Inherit;False;Property;_Float3;细节贴图密度;5;0;Create;False;0;0;0;False;0;False;3;3;0;10;0;1;FLOAT;0
 Node;AmplifyShaderEditor.GetLocalVarNode;57;-2800,-1872;Inherit;False;47;ScreenUV;1;0;OBJECT;;False;1;FLOAT4;0
 Node;AmplifyShaderEditor.DynamicAppendNode;67;-2816,-1792;Inherit;False;FLOAT4;4;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;3;FLOAT;0;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.RangedFloatNode;72;-3152,-1664;Inherit;False;Property;_Float6;中央圆圈的位移x;11;0;Create;False;0;0;0;False;0;False;0;0;-3;3;0;1;FLOAT;0
+Node;AmplifyShaderEditor.RangedFloatNode;72;-3152,-1664;Inherit;False;Property;_Float6;中央圆圈的位移x;11;0;Create;False;0;0;0;False;0;False;0;0;-10;3;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;73;-3152,-1552;Inherit;False;Property;_Float7;中央圆圈的位移y;12;0;Create;False;0;0;0;False;0;False;0;0;-3;3;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;2;-2464,880;Float;False;Property;_Float0;波点密度;6;0;Create;False;0;0;0;False;0;False;12;0;0;30;0;1;FLOAT;0
 Node;AmplifyShaderEditor.CommentaryNode;55;-3200,-224;Inherit;False;1277.91;682.9;Comment;11;13;49;50;15;54;16;14;51;52;53;19;;1,1,1,1;0;0
