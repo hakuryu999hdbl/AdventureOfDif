@@ -22,8 +22,8 @@ public class BossBarrage : MonoBehaviour
     [SerializeField, Min(0.01f)] private float sweepInterval = 0.16f;
     [SerializeField, Min(0.01f)] private float sweepWarningTime = 0.3f;
     [SerializeField, Min(0f)] private float edgeInset = 1f;
-    [SerializeField, Min(0f), Tooltip("最后一列在场地中线前预留的距离。")]
-    private float sweepCenterClearance = 0.75f;
+    [SerializeField, Min(0f), Tooltip("最后一列越过场地中线的距离。")]
+    private float sweepPastCenter = 2.5f;
 
     private readonly List<GameObject> activeWarnings = new List<GameObject>();
     private int activeLocalSweeps;
@@ -51,7 +51,7 @@ public class BossBarrage : MonoBehaviour
         float width = Mathf.Abs(to.x - from.x);
         float inset = Mathf.Min(edgeInset, width * 0.5f);
         float direction = Mathf.Sign(to.x - from.x);
-        float endDistance = Mathf.Max(inset, width * 0.5f - sweepCenterClearance);
+        float endDistance = Mathf.Min(width - inset, width * 0.5f + sweepPastCenter);
         // 保留原有列数和节奏，缩短距离的同时保留跑位时间。
         int steps = Mathf.CeilToInt((width - 2f * inset) / columnSpacing);
         to.x = from.x + direction * endDistance;

@@ -33,7 +33,9 @@ public class Boss_1 : EnemyController
     // Boss跳上卡车
     public void MoveBossToTruck()
     {
+        FaceToPosition(transform.position + Vector3.left);
         anim.transform.position = BossController_1.truckPoint.position;
+        BossController_1.ApplyTruckCover();
         Invoke(nameof(SunmonEnemy), 1f);
     }
 

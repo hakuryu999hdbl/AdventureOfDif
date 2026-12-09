@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Cinemachine;
 
 public class BossController_1 : MonoBehaviour
@@ -18,6 +19,9 @@ public class BossController_1 : MonoBehaviour
 
     [Header("Boss位置")]
     public Transform truckPoint;
+    [SerializeField] private SpriteRenderer truckCover;
+    private SortingGroup truckBossSorting;
+    private int groundSortingOrder;
 
     [Header("Boss")]
     public Boss_1 boss;
@@ -150,6 +154,7 @@ public class BossController_1 : MonoBehaviour
 
 
         // ★Skill Layer开始跳走
+        boss.anim.SetBool("truckMockeryOne", Random.Range(0, 2) == 0);
         boss.anim.SetTrigger("jumpOut");
 
         minionsSpawned = false;
@@ -299,10 +304,24 @@ public class BossController_1 : MonoBehaviour
 
         aliveMinions.RemoveAll(enemy => enemy == null);
 
-        if (aliveMinions.Count == 0)
+        int skillLayer = boss.anim.GetLayerIndex("Skill Layer");
+        if (aliveMinions.Count == 0 && boss.anim.GetCurrentAnimatorStateInfo(skillLayer).IsName("Skill Layer.normalstand"))
         {
             EndPhase2();
         }
+    }
+
+    public void ApplyTruckCover()
+    {
+        if (truckCover == null || truckBossSorting != null)
+            return;
+
+        truckBossSorting = boss.anim.GetComponentInParent<SortingGroup>();
+        if (truckBossSorting == null)
+            return;
+
+        groundSortingOrder = truckBossSorting.sortingOrder;
+        truckBossSorting.sortingOrder = truckCover.sortingOrder - 1;
     }
 
 
@@ -310,6 +329,12 @@ public class BossController_1 : MonoBehaviour
     {
         // 防止 Update 每帧重复调用
         minionsSpawned = false;
+
+        if (truckBossSorting != null)
+        {
+            truckBossSorting.sortingOrder = groundSortingOrder;
+            truckBossSorting = null;
+        }
 
         // 恢复动画器出生时的局部位置
         boss.anim.transform.localPosition =
