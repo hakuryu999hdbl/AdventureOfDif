@@ -19,6 +19,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject cgButton;
     public GameObject saveFirstSelected;//打开存档界面首个选中
     private PlayerInputControl inputControl;
+    [SerializeField] private language keyboardOnlyModeLabel;
 
     private void Awake()
     {
@@ -48,13 +49,15 @@ public class MenuManager : MonoBehaviour
     }
     private void OnEnable()
     {
-
+        MovementInputSettings.Changed += RefreshKeyboardOnlyMode;
+        RefreshKeyboardOnlyMode();
         inputControl.Enable();
 
     }
 
     private void OnDisable()
     {
+        MovementInputSettings.Changed -= RefreshKeyboardOnlyMode;
         inputControl.Disable();
     }
 
@@ -747,6 +750,7 @@ public class MenuManager : MonoBehaviour
     {
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
 
+        MovementInputSettings.SetMode(MovementInputMode.KeyboardUntilGamepadUsed);
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 
@@ -755,6 +759,28 @@ public class MenuManager : MonoBehaviour
         //Debug.Log("初始化");
     }//初始化设置
 
+    public void ToggleKeyboardOnlyMode()
+    {
+        MovementInputSettings.SetMode(MovementInputSettings.KeyboardOnly
+            ? MovementInputMode.GamepadEnabled
+            : MovementInputMode.KeyboardOnly);
+        AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
+    }
+
+    private void RefreshKeyboardOnlyMode()
+    {
+        if (keyboardOnlyModeLabel == null)
+            return;
+
+        bool enabled = MovementInputSettings.KeyboardOnly;
+        keyboardOnlyModeLabel.J = enabled ? "キーボード固定：オン" : "キーボード固定：オフ";
+        keyboardOnlyModeLabel.C_1 = enabled ? "强制键盘模式：开启" : "强制键盘模式：关闭";
+        keyboardOnlyModeLabel.C_2 = enabled ? "強制鍵盤模式：開啟" : "強制鍵盤模式：關閉";
+        keyboardOnlyModeLabel.E = enabled ? "Keyboard-only movement: On" : "Keyboard-only movement: Off";
+        keyboardOnlyModeLabel.K = enabled ? "키보드 이동 고정: 켜기" : "키보드 이동 고정: 끄기";
+        keyboardOnlyModeLabel.Refresh();
+    }
+
     public void Delete_All()
     {
         // 删除3个角色存档
@@ -762,9 +788,7 @@ public class MenuManager : MonoBehaviour
         Save_2.DeleteSaveImmediately();
         Save_3.DeleteSaveImmediately();
 
-        //这个等全部CG解锁设置做完再弄
-        // 删除全局CG解锁存档
-        //GlobalSaveManager.DeleteGlobalSave();
+        MovementInputSettings.DeleteGlobalSave();
 
         // 删除所有PlayerPrefs
         PlayerPrefs.DeleteAll();

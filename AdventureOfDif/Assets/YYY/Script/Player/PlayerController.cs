@@ -978,13 +978,21 @@ public class PlayerController : MonoBehaviour
 
     private void OnEnable()
     {
+        MovementInputSettings.Changed += RefreshMovementBindings;
+        RefreshMovementBindings();
         inputControl.Enable();
     }
     private void OnDisable()
     {
+        MovementInputSettings.Changed -= RefreshMovementBindings;
         attackPressPending = false;
         CancelDashAttack();
         inputControl.Disable();
+    }
+
+    private void RefreshMovementBindings()
+    {
+        MovementInputSettings.FilterDirectionBindings(inputControl.Gameplay.Move);
     }
     public void EnableGameplayInput()
     {
