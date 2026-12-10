@@ -724,32 +724,19 @@ public class UIManager : MonoBehaviour
 
     public void OnCancel()
     {
-        if (CurrentChooseMenu == DefeatMenuState)
-            return;
-       
-
-
-        //if (player.isInputBlocked == false) { return; }
-
-        //对话AVG界面
-        if (CurrentChooseMenu == AvgMenuState)
+        switch (CurrentChooseMenu)
         {
-            dialogSystem.ChangeStory();//跳过
+            case AvgMenuState:
+                dialogSystem.ChangeStory();
+                break;
+            case 1:
+                Invoke(nameof(Close_ItemMenu), 0.2f);
+                break;
+            default:
+                return;
         }
-        
-        
-        if (CurrentChooseMenu == 1)
-        {
-            //退出物品栏
-            Invoke(nameof(Close_ItemMenu), 0.2f);
-
-
-        }
-        
-      
 
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
-
     }
 
     public void TogglePause() 
