@@ -2022,6 +2022,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   areaId: 4
+  encounterNumber: 1
   avgTriggersToDisableOnRevisit: []
   Go:
   - {fileID: 1846613206743145644}
@@ -2030,7 +2031,7 @@ MonoBehaviour:
   - {fileID: 171920470387995713, guid: 7eaec87a5aa8e604a83304a0cf696318, type: 3}
   - {fileID: 6724541046560202250, guid: 69b2f238488e7f64fa4ad1c03c84f06e, type: 3}
   - {fileID: 1772945055527555024, guid: 775355ec764fe1b4ca0da48454abb954, type: 3}
-  - {fileID: 1772945055527555024, guid: 775355ec764fe1b4ca0da48454abb954, type: 3}
+  waves: []
   spawnPoints:
   - {fileID: 5010056815139290799}
   - {fileID: 6047196566594091624}
@@ -7949,14 +7950,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   areaId: 4
+  encounterNumber: 2
   avgTriggersToDisableOnRevisit: []
   Go:
   - {fileID: 8624076683744521824}
-  encounterNumber: 2
   postClearDialogue: 0
   enemyPrefabs:
   - {fileID: 1745234303257194375, guid: c6c03b58ab37e854e97fcdda26d40737, type: 3}
   - {fileID: 1745234303257194375, guid: c6c03b58ab37e854e97fcdda26d40737, type: 3}
+  waves: []
   spawnPoints:
   - {fileID: 7211741351824764154}
   - {fileID: 4631487875395475489}

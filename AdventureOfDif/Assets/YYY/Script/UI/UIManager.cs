@@ -297,9 +297,11 @@ public class UIManager : MonoBehaviour
     public GameObject Resume;
 
     public GameObject firstSelected;//打开暂停第一个选中
+    private int menuBeforePause;
 
     public void OpenPauseMenu()
     {
+        menuBeforePause = CurrentChooseMenu;
         Debug.Log(
             "PauseMenu activeSelf: " + PauseMenu.activeSelf +
             " / activeInHierarchy: " + PauseMenu.activeInHierarchy +
@@ -318,6 +320,7 @@ public class UIManager : MonoBehaviour
         StartCoroutine(SelectResumeNextFrame());
 
         CurrentChooseMenu = -1;
+        playerController.DisableGameplayInput();
     }
 
     private IEnumerator SelectResumeNextFrame()
@@ -352,7 +355,9 @@ public class UIManager : MonoBehaviour
 
         Time.timeScale = 1;
 
-        CurrentChooseMenu = 0;
+        CurrentChooseMenu = menuBeforePause;
+        if (CurrentChooseMenu != AvgMenuState)
+            playerController.EnableGameplayInput();
     }
 
     public void _BackToMenu()
@@ -360,6 +365,12 @@ public class UIManager : MonoBehaviour
         Time.timeScale = 1;
 
         SceneManager.LoadScene("Menu", LoadSceneMode.Single);
+    }
+
+    public void RestartScene()
+    {
+        Time.timeScale = 1;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex, LoadSceneMode.Single);
     }
 
 
@@ -754,12 +765,10 @@ public class UIManager : MonoBehaviour
         if (PauseMenu.activeSelf)
         {
             ClosePauseMenu();
-            playerController.EnableGameplayInput();
         }
         else
         {
             OpenPauseMenu();
-            playerController.DisableGameplayInput();
         }
 
         //AudioManager.instance.AudioPlay(AudioManager.instance.SE_Clothes);

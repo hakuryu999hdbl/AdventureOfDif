@@ -889,7 +889,7 @@ public class PlayerController : MonoBehaviour
         PlayBloodEffect();
 
         isDead = true;
-        inputControl.Gameplay.Disable();//通过直接禁用来做（但是防止4层多端输入，在上方也禁止）
+        DisableGameplayInput();
 
         // ★这里先不要结束整个关卡
         //RoomGenerator.instance.gameOver = true;
@@ -988,6 +988,9 @@ public class PlayerController : MonoBehaviour
     }
     public void EnableGameplayInput()
     {
+        if (isDead)
+            return;
+
         inputControl.Gameplay.Enable();
         inputControl.UI.Disable();
     }//UIManager暂停菜单关闭调用

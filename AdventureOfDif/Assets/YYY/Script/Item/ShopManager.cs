@@ -5,7 +5,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using static UnityEditor.MaterialProperty;
 public class ShopManager : MonoBehaviour
 {
     private void Start()

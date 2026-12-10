@@ -39,8 +39,10 @@ public class DialogSystem : MonoBehaviour
     };
 
 
+    private const float DefaultSecondsPerCharacter = 0.035f;
+
     public int index;
-    public float textSpeed;
+    [Min(0f)] public float textSpeed = DefaultSecondsPerCharacter;
     bool textFinished;//是否完成打字
     bool cancelTyping;//取消打字
     List<string> textList = new List<string>();
@@ -472,12 +474,13 @@ public class DialogSystem : MonoBehaviour
         }
 
 
+        var characterDelay = new WaitForSeconds(textSpeed > 0f ? textSpeed : DefaultSecondsPerCharacter);
         int letter = 0;
         while (!cancelTyping && letter < textList[index].Length - 1)
         {
             textLabel.text += textList[index][letter];
             letter++;
-            yield return new WaitForSeconds(textSpeed);
+            yield return characterDelay;
         }
 
         textLabel.text = textList[index];
