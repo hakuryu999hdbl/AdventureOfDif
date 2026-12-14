@@ -79,7 +79,10 @@ public class MenuManager : MonoBehaviour
 
         //不管现在在哪个二级菜单，
         //点击底部 PLAY / SETTING / EXIT 都直接强制关闭
+        if (CurrentOpen == 6) return;
+
         ForceCloseAllSettingSubMenu();
+        if (SaveList.activeSelf) SetSaveListVisible(false);
 
         switch (Number) 
         {
@@ -108,13 +111,16 @@ public class MenuManager : MonoBehaviour
     }
 
  
+    private void SetSaveListVisible(bool visible)
+    {
+        SaveList.SetActive(visible);
+        newGameButton.SetActive(!visible);
+        cgButton.SetActive(!visible);
+    }
+
     public void OpenSave()
     {
-        SaveList.SetActive(true);
-
-        newGameButton.SetActive(false);
-        cgButton.SetActive(false);
-
+        SetSaveListVisible(true);
 
         EventSystem.current.SetSelectedGameObject(null);
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
@@ -125,23 +131,22 @@ public class MenuManager : MonoBehaviour
         CurrentOpen = -1;
     }
 
+    public void CloseSave()
+    {
+        if (CurrentOpen != -1) return;
+
+        SetSaveListVisible(false);
+        CurrentOpen = 0;
+        EventSystem.current.SetSelectedGameObject(newGameButton);
+    }
+
     private void OnCancel(InputAction.CallbackContext ctx)
     {
 
         switch (CurrentOpen)
         {
             case -1:
-
-                SaveList.SetActive(false);
-                newGameButton.SetActive(true);
-                cgButton.SetActive(true);
-
-
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(newGameButton);
-
-                CurrentOpen = 0;
-
+                CloseSave();
                 break;
 
 
@@ -167,7 +172,7 @@ public class MenuManager : MonoBehaviour
     {
         if (CurrentOpen !=-1) return;
 
-        if (CurrentSaveSlotUI == null) return;
+        if (CurrentSaveSlotUI == null || EventSystem.current.currentSelectedGameObject != CurrentSaveSlotUI.gameObject) return;
 
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
 
