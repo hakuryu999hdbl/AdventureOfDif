@@ -16,8 +16,8 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 9ca7435731277104b97c9ee463460da3, type: 3}
   displayName:
     ja: "\u30D0\u30A4\u30D6\u30EC\u30FC\u30BF\u30FC"
-    zhCN: "\u9707\u52A8\u68D2"
-    zhTW: "\u9707\u52D5\u68D2"
+    zhCN: "跳蛋"
+    zhTW: "跳蛋"
     en: Vibrator
     ko: "\uBC14\uC774\uBE0C\uB808\uC774\uD130"
   description:
@@ -29,7 +29,9 @@ MonoBehaviour:
       \uAC00\uC7A5\uC790\uB9AC\uB97C \uAE4E\uC544\uB0B8\uB2E4."
   Price: 10
   category: 1
-  effectType: 0
+  effectType: 2
   amount: 0
   duration: 0
-  percent: 0
+  percent: 25
+  cooldown: 45
+  purityCostPerSecond: 0

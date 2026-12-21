@@ -2974,6 +2974,7 @@ MonoBehaviour:
   - {fileID: 2438172130202719277}
   - {fileID: 2934814755427066457}
   - {fileID: 1085053134224224037}
+  - {fileID: 1085053134224224050}
   postClearDialogue: 0
   enemyPrefabs:
   - {fileID: 1772945055527555024, guid: 775355ec764fe1b4ca0da48454abb954, type: 3}
@@ -7659,6 +7660,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef2290044b76ca64b990f0a4967ae4b1, type: 3}
+--- !u!1 &1085053134224224050 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2654243300189314869, guid: ef2290044b76ca64b990f0a4967ae4b1,
+    type: 3}
+  m_PrefabInstance: {fileID: 1246143862594717986}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1085053134224224037 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2654243300189314869, guid: ef2290044b76ca64b990f0a4967ae4b1,

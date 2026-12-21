@@ -1224,6 +1224,9 @@ public class PlayerController : MonoBehaviour
     }
     public void OnCancel(InputAction.CallbackContext ctx)
     {
+        // Esc / Start / Select 同时绑定了 Pause 和 UI.Cancel，交给 Pause 处理一次即可。
+        foreach (var control in inputControl.Gameplay.Pause.controls)
+            if (ctx.control == control) return;
         UIManager.instance.OnCancel();
     }
     private void OnUISubmit(InputAction.CallbackContext ctx)

@@ -14,7 +14,8 @@ public class ShopManager : MonoBehaviour
     [Header("本次上架")]
     public List<ShopItemUI> shopRows;
     public List<ItemData> shopPool;
-    public List<ItemData> shopPool_Sex; // 装备商店预留
+    public List<ItemData> shopPool_Sex;
+    [SerializeField] private Button exitButton;
     public Vector2 priceCoefRange = new Vector2(1f, 1.5f);
     [SerializeField] private InputActionAsset inputActions;
 
@@ -45,17 +46,16 @@ public class ShopManager : MonoBehaviour
         };
 
         int type = GameFlowData.ShopType;
-        ShopImage.sprite = type == 2 ? Shop_Common_2 : Shop_Common_1;
-        Shop_Line.sprite = Shop_Line_1;
+        bool equipment = type == 3;
+        ShopImage.sprite = equipment ? Shop_Sex : type == 2 ? Shop_Common_2 : Shop_Common_1;
+        Shop_Line.sprite = equipment ? Shop_Line_2 : Shop_Line_1;
 
         var available = new List<ItemData>();
-        if (type == 1 || type == 2)
-        {
-            foreach (ItemData item in shopPool)
-                if (item != null && item.IsConsumable && !available.Contains(item))
-                    available.Add(item);
-        }
+        foreach (ItemData item in equipment ? shopPool_Sex : shopPool)
+            if (item != null && (equipment ? item.IsEquipment : item.IsConsumable) && !available.Contains(item))
+                available.Add(item);
 
+        var buttons = new List<Button> { exitButton };
         foreach (ShopItemUI row in shopRows)
         {
             if (available.Count == 0)
@@ -64,11 +64,21 @@ public class ShopManager : MonoBehaviour
                 continue;
             }
 
-            int index = Random.Range(0, available.Count);
+            int index = equipment ? 0 : Random.Range(0, available.Count);
             ItemData item = available[index];
             available.RemoveAt(index);
-            int price = Mathf.RoundToInt(item.Price * Random.Range(priceCoefRange.x, priceCoefRange.y));
+            int price = equipment ? item.Price : Mathf.RoundToInt(item.Price * Random.Range(priceCoefRange.x, priceCoefRange.y));
             row.Setup(this, item, price);
+            buttons.Add(row.GetComponent<Button>());
+        }
+
+        // 三件装备只占三行，导航跳过隐藏的第四行。
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            Navigation nav = buttons[i].navigation;
+            nav.selectOnUp = buttons[(i + buttons.Count - 1) % buttons.Count];
+            nav.selectOnDown = buttons[(i + 1) % buttons.Count];
+            buttons[i].navigation = nav;
         }
 
         RefreshRows();
@@ -76,21 +86,30 @@ public class ShopManager : MonoBehaviour
 
     private void RefreshRows()
     {
+        SaveData owned = GameFlowData.ShopType == 3 ? SaveManager.LoadGame(GameFlowData.CurrentPlayer) : null;
         foreach (ShopItemUI row in shopRows)
             if (row.isActiveAndEnabled)
-                row.RefreshUI(locale, GameFlowData.playerVitals, BalanceManager.instance.Money);
+                row.RefreshUI(locale, GameFlowData.playerVitals, BalanceManager.instance.Money, owned);
     }
 
     public void Buy(ItemData item, int price)
     {
         if (SceneTransitionController.IsTransitioning) return;
 
+        if (GameFlowData.ShopType == 3)
+        {
+            if (shopPool_Sex.Contains(item) && BalanceManager.instance.TryBuyEquipment(item, price))
+                RefreshRows();
+            else
+                PurchaseFailed();
+            return;
+        }
+
         // 在副本上试算。满值或金币不足均不改变玩家状态。
         if (!(GameFlowData.playerVitals is PlayerVitals vitals) ||
             !vitals.TryRestore(item) || !BalanceManager.instance.TrySpend(price))
         {
-            GameFlowData.suppressNextClickSound = true;
-            AudioManager.Instance.PlayFX(AudioManager.Instance.SE_falldown);
+            PurchaseFailed();
             return;
         }
 
@@ -102,6 +121,12 @@ public class ShopManager : MonoBehaviour
             healScreen.SetActive(true);
         }
         RefreshRows();
+    }
+
+    private static void PurchaseFailed()
+    {
+        GameFlowData.suppressNextClickSound = true;
+        AudioManager.Instance.PlayFX(AudioManager.Instance.SE_falldown);
     }
 
     private void OnCancel(InputAction.CallbackContext context) => CloseShop();

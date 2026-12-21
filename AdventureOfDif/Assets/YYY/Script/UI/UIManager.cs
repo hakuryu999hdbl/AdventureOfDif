@@ -2,7 +2,6 @@ using NUnit.Framework.Interfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using TMPro;
 //using Unity.Android.Gradle.Manifest;
 using UnityEngine;
@@ -257,23 +256,11 @@ public class UIManager : MonoBehaviour
     /// </summary>
     #region
 
-    public void Start()
+    private void Start()
     {
-
-
-        // 物品栏预留给装备，消耗品不会入包。
-        //初始无物品显示
-        itemIcon.gameObject.SetActive(false);
-        itemNameText.gameObject.SetActive(false);
-        itemDescText.gameObject.SetActive(false);
-
-
-      
-
-
-        AudioManager.Instance.PlayBGM(AudioManager.Instance.BGM_Level_1 , true);
-
-
+        Getlanguage();
+        equipmentMenu.Initialize(this);
+        AudioManager.Instance.PlayBGM(AudioManager.Instance.BGM_Level_1, true);
     }
 
     #endregion
@@ -282,76 +269,50 @@ public class UIManager : MonoBehaviour
 
 
     /// <summary>
-    /// 暂停菜单和可能未来用的到的物品栏还有时钟
+    /// 暂停菜单、背包与选项
     /// </summary>
     #region
 
     [Header("暂停菜单")]
     public GameObject PauseMenu;
     public GameObject Resume;
+    public Slider optionsFirst;
+    [SerializeField] private EquipmentMenu equipmentMenu;
+    private const int PauseState = -1;
 
     public GameObject firstSelected;//打开暂停第一个选中
     private int menuBeforePause;
+    private int resumeFrame = -1;
+    // B 同时是取消和场景交互，关闭暂停的当帧不能再次进店。
+    public bool CanInteract => CurrentChooseMenu == 0 && Time.frameCount != resumeFrame;
 
     public void OpenPauseMenu()
     {
+        if (CurrentChooseMenu == PauseState || CurrentChooseMenu == DefeatMenuState ||
+            SceneTransitionController.IsTransitioning || playerController.isDead) return;
+
         menuBeforePause = CurrentChooseMenu;
-        Debug.Log(
-            "PauseMenu activeSelf: " + PauseMenu.activeSelf +
-            " / activeInHierarchy: " + PauseMenu.activeInHierarchy +
-            " / 父物体: " +
-            (PauseMenu.transform.parent != null
-                ? PauseMenu.transform.parent.name
-                : "无")
-        );
-
-        firstSelected = EventSystem.current.currentSelectedGameObject;
-
-        PauseMenu.SetActive(true);
-
+        firstSelected = CurrentChooseMenu == 0 ? null : EventSystem.current.currentSelectedGameObject;
+        CurrentChooseMenu = PauseState;
         Time.timeScale = 0;
-
-        StartCoroutine(SelectResumeNextFrame());
-
-        CurrentChooseMenu = -1;
         playerController.DisableGameplayInput();
-    }
-
-    private IEnumerator SelectResumeNextFrame()
-    {
-        yield return null;
-
-        if (!PauseMenu.activeInHierarchy)
-            yield break;
-
-        GameFlowData.suppressNextSelectSound = true;
-
-        EventSystem.current.SetSelectedGameObject(null);
-        EventSystem.current.SetSelectedGameObject(Resume);
-
-        //Debug.Log("当前选中：" + EventSystem.current.currentSelectedGameObject?.name);
+        equipmentMenu.Show();
     }
 
     public void ClosePauseMenu()
     {
-        PauseMenu.SetActive(false);
-
-        GameFlowData.suppressNextSelectSound = true;
-
-        // 不要继续选中已经隐藏的 Resume
+        if (CurrentChooseMenu != PauseState) return;
+        resumeFrame = Time.frameCount;
+        equipmentMenu.Hide();
         EventSystem.current.SetSelectedGameObject(null);
-
-        // 恢复暂停前的选中项
         if (firstSelected != null && firstSelected.activeInHierarchy)
         {
+            GameFlowData.suppressNextSelectSound = true;
             EventSystem.current.SetSelectedGameObject(firstSelected);
         }
-
         Time.timeScale = 1;
-
         CurrentChooseMenu = menuBeforePause;
-        if (CurrentChooseMenu != AvgMenuState)
-            playerController.EnableGameplayInput();
+        if (CurrentChooseMenu == 0) playerController.EnableGameplayInput();
     }
 
     public void _BackToMenu()
@@ -392,333 +353,32 @@ public class UIManager : MonoBehaviour
     [Header("玩家")]
     public PlayerController playerController;
 
- 
-
-
-    public GameObject ItemPage;
-    public void Open_ItemMenu()
-    {
-        ItemPage.SetActive(true);
-        ItemUnclockStart();
-        CurrentChooseMenu = 1;
-
-   
-        firstSelected = EventSystem.current.currentSelectedGameObject;//记录上一次你选中的位置
-        GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-        EventSystem.current.SetSelectedGameObject(Back_Item);
-
-
-        //清空物品选中显示
-        if (itemIcon) itemIcon.sprite = None;
-        if (itemNameText) itemNameText.text = null;
-        if (itemDescText) itemDescText.text = null;
-    }
-    public void Close_ItemMenu()
-    {
-        ItemPage.SetActive(false);
-        CurrentChooseMenu = 0;
-
-        EventSystem.current.SetSelectedGameObject(null);
-        GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-        EventSystem.current.SetSelectedGameObject(firstSelected);
-
-
-    }
-
-
-
-
-
-    [Header("目标文本(状态栏的时间)")]
-    [SerializeField] private Text timeText; // 或 UnityEngine.UI.Text
-
-    [Header("显示格式")]
-    [SerializeField] private bool use24Hour = true;        // 24小时制
-    [SerializeField] private string format24 = "HH:mm";    // 例如 12:00
-    [SerializeField] private string format12 = "h:mm tt";  // 例如 12:00 AM/PM
-
-    private WaitForSecondsRealtime wait;
-
-
-
-    private IEnumerator UpdateClock()
-    {
-        while (true)
-        {
-            if (timeText)
-            {
-                DateTime now = DateTime.Now;
-                string s = use24Hour
-                    ? now.ToString(format24, CultureInfo.InvariantCulture)
-                    : now.ToString(format12, CultureInfo.InvariantCulture);
-                timeText.text = s;
-            }
-            yield return wait; // 实时计时，不受 timeScale 影响
-        }
-    }
-
     #endregion
 
-    /// <summary>
-    /// 物品栏
-    /// </summary>
-    #region
-
-    public List<ItemOptionUI> itemButtons = new List<ItemOptionUI>();
-    int ItemCurrentIndex = 0;
-
-    public void ItemUnclockStart()
-    {
-        foreach (var btn in itemButtons)
-            btn.RefreshFromSave(); // 检查解锁与数量
-
-        // 查找第一个已解锁的物品
-        for (int i = 0; i < itemButtons.Count; i++)
-        {
-            if (itemButtons[i].unlocked)
-            {
-                ItemCurrentIndex = i;
-                break;
-            }
-        }
-
-        UpdateHighlight_Item();
-    }
-
-    public void MoveSelection_Item(int step)
-    {
-        if (itemButtons.Count == 0) return;
-
-        // 取消旧高亮
-        itemButtons[ItemCurrentIndex].SetHighlight(false);
-
-        int max = itemButtons.Count;
-        int tries = 0;
-        int idx = ItemCurrentIndex;
-
-        do
-        {
-            idx = (idx + step + max) % max;
-            tries++;
-            if (itemButtons[idx].unlocked)
-            {
-                ItemCurrentIndex = idx;
-                break;
-            }
-        } while (tries < max);
-
-        UpdateHighlight_Item();
-    }
-
-    void UpdateHighlight_Item()
-    {
-        for (int i = 0; i < itemButtons.Count; i++)
-            itemButtons[i].SetHighlight(i == ItemCurrentIndex);
-    }
-
-
-    [Header("物品详情UI")]
-    public Image itemIcon;
-    public Text itemNameText;
-    public Text itemDescText;
-    public Sprite None;//透明图片
-
-    public void ShowItemInfo(ItemData data, int quantity)
-    {
-        if (data == null) { return; }
-        if (quantity <= 0)
-        {
-            itemIcon.gameObject.SetActive(false);
-            itemNameText.gameObject.SetActive(false);
-            itemDescText.gameObject.SetActive(false);
-        }
-        else
-        {
-            itemIcon.gameObject.SetActive(true);
-            itemNameText.gameObject.SetActive(true);
-            itemDescText.gameObject.SetActive(true);
-        }
-
-        if (itemIcon) itemIcon.sprite = data.icon;
-        if (itemNameText) itemNameText.text = data.displayName.Get(currentLocale);
-        if (itemDescText) itemDescText.text = data.description.Get(currentLocale);
-    }
-
-    public bool IsCurrentItem(ItemOptionUI item)
-    {
-        return itemButtons.Count > 0
-               && ItemCurrentIndex >= 0 && ItemCurrentIndex < itemButtons.Count
-               && itemButtons[ItemCurrentIndex] == item;
-    }
-
-    // 你的 MoveSelection_Item 已有；确保它会跳过 unlocked=false 或 inactive 的项
-
-    #endregion
-
-
-
-    /// <summary>
-    /// 菜单层面多端输入
-    /// </summary>
-    #region
-    [SerializeField] private InputActionAsset inputActions;
-    private InputAction moveAction;
-    private InputAction confirmAction;
-    private InputAction cancelAction;
-
-
-    private InputAction pauseAction;
-
+    #region 菜单输入
     public const int AvgMenuState = -3;
     public const int DefeatMenuState = -2;
-    public int CurrentChooseMenu; // -3 对话 AVG，-2 战败 CG，-1 暂停，0 游戏，1 物品栏
+    public int CurrentChooseMenu; // -3 对话，-2 战败，-1 暂停，0 游戏
 
-
-
-
-
-
-
-    public GameObject Back_Item;//打开对应界面的时候，当前选中变成了各自的退回按钮
-
-
-    private void OnEnable()
-    {
-
-        healthEventOn();
-
-        //打开时钟
-        wait = new WaitForSecondsRealtime(30f);   // 每秒更新一次；也可改成 30f/60f 省一点
-        StartCoroutine(UpdateClock());
-    }
+    private void OnEnable() => healthEventOn();
 
     private void OnDisable()
     {
         defeatReturnInput?.Dispose();
         defeatReturnInput = null;
-
-
-
-        // pauseAction.started -= OnPause;
-        // pauseAction.Disable();
-        //
-        // moveAction.performed -= OnMove;
-        // moveAction.Disable();
-        //
-        //
-        // confirmAction.started -= OnConfirm;
-        // confirmAction.Disable();
-        //
-        // cancelAction.started -= OnCancel;
-        // cancelAction.Disable();
-
-
         healthEventOff();
-
-        //关闭时钟
         StopAllCoroutines();
-    }
-
-
-
-
-
-    //冷却时间
-    private float inputCooldown2 = 0.2f;
-    private float lastInputTime2 = -999f;
-
-    private void OnMove(InputAction.CallbackContext ctx)
-    {
-
-      
-
-        #region 冷却时间
-        if (Time.time - lastInputTime2 < inputCooldown2)
-            return;
-
-        lastInputTime2 = Time.time;
-        #endregion
-
-        Vector2 dir = ctx.ReadValue<Vector2>();
-
-
-
-
-
-
-
-
-
-
-
-        if (CurrentChooseMenu == 2)
-        {
-            // 当前菜单项内的左右切换
-            if (dir.x > 0.5f)
-            {
-                MoveSelection_Item(+1);
-            }
-            else if (dir.x < -0.5f)
-            {
-                MoveSelection_Item(-1);
-            }
-
-            // 当前菜单项内的上下切换
-            if (dir.y > 0.5f)
-            {
-                MoveSelection_Item(-3);
-            }
-            else if (dir.y < -0.5f)
-            {
-                MoveSelection_Item(+3);
-            }
-
-        }//物品栏界面
-
-
-      
-
-        //AudioManager.instance.AudioPlay(AudioManager.instance.Attack_pai1);
-
-
-    }
-
-    private void OnConfirm(InputAction.CallbackContext ctx)
-    {
-     
-        //对话AVG界面
-        if (CurrentChooseMenu == AvgMenuState)
-        {
-            dialogSystem.ShowText();//下一句
-        }
-
-
-     
-
-        //物品栏界面
-        if (CurrentChooseMenu == 2)
-        {
-            itemButtons[ItemCurrentIndex].UseItem();
-
-           //AudioManager.instance.AudioPlay(AudioManager.instance.Attack_hit2);
-        }
-
-
-
-
-
-
     }
 
     public void OnCancel()
     {
         switch (CurrentChooseMenu)
         {
+            case PauseState:
+                equipmentMenu.Back();
+                break;
             case AvgMenuState:
                 dialogSystem.ChangeStory();
-                break;
-            case 1:
-                Invoke(nameof(Close_ItemMenu), 0.2f);
                 break;
             default:
                 return;
@@ -732,12 +392,10 @@ public class UIManager : MonoBehaviour
         if (CurrentChooseMenu == DefeatMenuState || SceneTransitionController.IsTransitioning)
             return;
 
-        if (Time.unscaledTime - lastPauseTime < pauseCooldown)
-            return;
-        lastPauseTime = Time.unscaledTime;
+        if (lastPauseFrame == Time.frameCount) return;
+        lastPauseFrame = Time.frameCount;
 
-        Debug.Log("【Dif】TogglePause执行，当前状态：" + PauseMenu.activeSelf);
-        if (PauseMenu.activeSelf)
+        if (CurrentChooseMenu == PauseState)
         {
             ClosePauseMenu();
         }
@@ -749,8 +407,7 @@ public class UIManager : MonoBehaviour
         //AudioManager.instance.AudioPlay(AudioManager.instance.SE_Clothes);
     }
 
-    private float lastPauseTime = -999f;
-    private const float pauseCooldown = 0.2f;
+    private int lastPauseFrame = -1;
 
 
 
@@ -862,12 +519,17 @@ public class UIManager : MonoBehaviour
     private void healthEventOn()
     {
         healthEvent.OnEventRaised += OnHealthEvent;
-
+        if (currentBoss != null)
+            SetBossHealthTarget(currentBoss);
     }
+
     private void healthEventOff()
     {
         healthEvent.OnEventRaised -= OnHealthEvent;
-
+        if (currentBoss != null)
+            currentBoss.OnHealthChange.RemoveListener(UpdateBossHealth);
+        if (bossHealthBar != null)
+            bossHealthBar.SetActive(false);
     }
 
     void OnHealthEvent(Character character)
@@ -891,7 +553,33 @@ public class UIManager : MonoBehaviour
         healthImage.fillAmount = persentage;
     }
 
-   
+    [Header("Boss 血条")]
+    [SerializeField] private GameObject bossHealthBar;
+    [SerializeField] private Image bossHealthFill;
+    private Character currentBoss;
+
+    public void SetBossHealthTarget(Character boss)
+    {
+        if (currentBoss != null)
+            currentBoss.OnHealthChange.RemoveListener(UpdateBossHealth);
+
+        currentBoss = boss;
+        if (currentBoss == null || !isActiveAndEnabled)
+        {
+            bossHealthBar.SetActive(false);
+            return;
+        }
+
+        // Character.Start 可能先于或晚于 Boss 控制器执行。
+        currentBoss.OnHealthChange.AddListener(UpdateBossHealth);
+        UpdateBossHealth(currentBoss);
+    }
+
+    private void UpdateBossHealth(Character boss)
+    {
+        bossHealthFill.fillAmount = boss.maxHealth > 0f ? boss.currentHealth / boss.maxHealth : 0f;
+    }
+
     private void Update()
     {
         if (healthDelayImage.fillAmount > healthImage.fillAmount)
@@ -899,7 +587,10 @@ public class UIManager : MonoBehaviour
             healthDelayImage.fillAmount -= Time.deltaTime * 1.2f;//可以调整速度
         }
 
-
+        bool showBossHealth = currentBoss != null && currentBoss.currentHealth > 0f &&
+            CurrentChooseMenu == 0 && !playerController.isDead && !SceneTransitionController.IsTransitioning;
+        if (bossHealthBar.activeSelf != showBossHealth)
+            bossHealthBar.SetActive(showBossHealth);
     }
     #endregion
 

@@ -36,7 +36,8 @@ public enum ItemEffectType
     RestorePurity,    // 恢复未堕落值
     ArousalOverTime,  // 持续涨“性值” amount, duration
     BuffMoveSpeed,    // 移速加成 pct, duration
-    Cleanse           // 驱散/清除异常
+    Cleanse,          // 驱散/清除异常
+    RestorePurityOverTime
 }
 
 [CreateAssetMenu(fileName = "ItemData", menuName = "Game/ItemData")]
@@ -57,6 +58,12 @@ public class ItemData : ScriptableObject
     public float duration = 0f;       // 持续时间(秒)
     [Range(0, 100), Tooltip("按上限恢复的百分比，如 15 表示恢复 15%")]
     public float percent;
+
+    [Header("主动装备")]
+    [Min(0)] public float cooldown;
+    [Min(0)] public int purityCostPerSecond;
+
+    public bool IsEquipment => category == ItemCategory.Equipment && cooldown > 0;
 
     public bool IsConsumable => category == ItemCategory.Consumable && percent > 0 &&
         (effectType == ItemEffectType.HealInstant || effectType == ItemEffectType.RestorePurity);

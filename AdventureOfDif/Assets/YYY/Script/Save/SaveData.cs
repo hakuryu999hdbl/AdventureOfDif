@@ -16,6 +16,8 @@ public class SaveData
     public int Incense;
     public int ButtPlug;
     public int Vibrator;
+    public string equipmentLeft;
+    public string equipmentRight;
 
     public int GetItem(string key)
     {

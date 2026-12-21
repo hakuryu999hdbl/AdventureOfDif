@@ -15,6 +15,7 @@ public static class MovementInputSettings
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Initialize()
     {
+        InputSystem.onAfterUpdate -= EnableGamepad;
         gamepadButton?.Dispose();
         Changed = null;
         Mode = MovementInputPreferences.Mode;
@@ -29,11 +30,25 @@ public static class MovementInputSettings
             gamepadButton.AddBinding("<Gamepad>/" + button);
         }
         gamepadButton.AddBinding("<Joystick>/trigger");
-        gamepadButton.performed += _ => SetMode(MovementInputMode.GamepadEnabled);
+        gamepadButton.performed += OnFirstGamepadButton;
         UpdateGamepadDetection();
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnFirstGamepadButton(InputAction.CallbackContext context)
+    {
+        // 先让同一按键的装备/暂停动作执行完，再修改方向绑定，避免吞掉首次肩键输入。
+        InputSystem.onAfterUpdate -= EnableGamepad;
+        InputSystem.onAfterUpdate += EnableGamepad;
+    }
+
+    private static void EnableGamepad()
+    {
+        InputSystem.onAfterUpdate -= EnableGamepad;
+        if (Mode == MovementInputMode.KeyboardUntilGamepadUsed)
+            SetMode(MovementInputMode.GamepadEnabled);
     }
 
     public static void SetMode(MovementInputMode mode)

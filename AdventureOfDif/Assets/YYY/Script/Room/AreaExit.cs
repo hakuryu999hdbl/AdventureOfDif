@@ -3,7 +3,7 @@
 public class AreaExit : MonoBehaviour, IInteractable
 {
     public string ExitName;
-    public int ShopNumber; // 0 普通出口，1、2 超市，3 装备商店（预留）
+    public int ShopNumber; // 0 普通出口，1、2 超市，3 装备商店
     [SerializeField] private int blockedDialogueAfterSinQuestions;
 
     public void TriggerAction()
@@ -25,7 +25,7 @@ public class AreaExit : MonoBehaviour, IInteractable
             return;
         }
 
-        if (ShopNumber < 0 || ShopNumber > 2)
+        if (ShopNumber < 0 || ShopNumber > 3)
         {
             Debug.LogWarning($"{name}: 商店 {ShopNumber} 尚未开放", this);
             return;

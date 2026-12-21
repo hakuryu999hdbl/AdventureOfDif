@@ -35,9 +35,25 @@ public class ShopItemUI : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    public void RefreshUI(string locale, PlayerVitals? current, int money)
+    public void RefreshUI(string locale, PlayerVitals? current, int money, SaveData owned)
     {
         Name.text = data.displayName.Get(locale);
+        if (data.IsEquipment)
+        {
+            bool bought = owned.GetItem(data.itemKey) > 0;
+            Introduce.text = EquipmentText.Effect(data, locale);
+            priceText.text = bought ? EquipmentText.Local(locale, "已购", "已購", "Owned", "購入済", "보유") : finalPrice.ToString();
+            if (bought)
+            {
+                priceText.font = Introduce.font;
+                priceText.resizeTextForBestFit = true;
+                priceText.resizeTextMinSize = 22;
+                priceText.resizeTextMaxSize = 51;
+            }
+            priceText.color = bought ? new Color(0.52f, 1f, 0.78f) : money < finalPrice ? new Color(1f, 0.72f, 0.27f) : Color.white;
+            Item_Image.color = bought ? Color.gray : Color.white;
+            return;
+        }
         bool heal = data.effectType == ItemEffectType.HealInstant;
         string stat = heal ? "HP" : Purity.Get(locale);
         Introduce.text = $"{stat} +{data.percent:0.##}%";

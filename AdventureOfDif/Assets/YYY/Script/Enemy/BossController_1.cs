@@ -403,7 +403,10 @@ public class BossController_1 : MonoBehaviour
         cameraControl = RoomGenerator.instance.cameraControl;
 
         if (bossCharacter != null)
+        {
             bossCharacter.OnDie.AddListener(OnBossDefeated);
+            UIManager.instance.SetBossHealthTarget(bossCharacter);
+        }
 
         if (introDialogue > 0)
             UIManager.instance.OpenAVG(introDialogue, pauseEnemiesImmediately: true);
@@ -421,6 +424,7 @@ public class BossController_1 : MonoBehaviour
             return;
 
         currentPhase = BossPhase.Dead;
+        UIManager.instance.SetBossHealthTarget(null);
         SaveManager.SaveEncounterClear(areaId, encounterNumber);
         if (defeatedDialogue > 0)
             StartCoroutine(PlayDefeatedDialogue());

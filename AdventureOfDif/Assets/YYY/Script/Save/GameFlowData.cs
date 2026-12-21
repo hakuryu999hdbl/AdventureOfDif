@@ -11,6 +11,7 @@
 
     // 临时角色状态
     public static PlayerVitals? playerVitals;
+    public static readonly EquipmentTimers equipmentTimers = new EquipmentTimers();
     public static bool SinQuestionsCompleted { get; set; }
 
 
@@ -21,6 +22,7 @@
         ShopType = 1;
 
         playerVitals = null;
+        equipmentTimers.Clear();
         SinQuestionsCompleted = false;
     }
 }

@@ -16,8 +16,8 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 9ec1e169bd5b47144a19090d977314eb, type: 3}
   displayName:
     ja: "\u30A4\u30F3\u30BB\u30F3\u30B9"
-    zhCN: "\u718F\u9999"
-    zhTW: "\u718F\u9999"
+    zhCN: "神秘熏香"
+    zhTW: "神秘薰香"
     en: Incense
     ko: "\uC778\uC13C\uC2A4"
   description:
@@ -29,7 +29,9 @@ MonoBehaviour:
       \uD55C\uB2E4."
   Price: 10
   category: 1
-  effectType: 0
-  amount: 0
-  duration: 0
+  effectType: 1
+  amount: 3
+  duration: 30
   percent: 0
+  cooldown: 60
+  purityCostPerSecond: 2

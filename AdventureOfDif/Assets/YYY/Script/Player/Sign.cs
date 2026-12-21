@@ -29,7 +29,7 @@ public class Sign : MonoBehaviour
 
     private void OnEnable()
     {
-        playerInput.Enable();
+        playerInput.Gameplay.Confirm.Enable();
         playerInput.Gameplay.Confirm.started += OnConfirm;
         InputSystem.onActionChange += OnActionChange;
         RefreshPrompt();
@@ -49,7 +49,7 @@ public class Sign : MonoBehaviour
             ClearInteraction();
 
         if (signRenderer != null)
-            signRenderer.enabled = targetItem != null;
+            signRenderer.enabled = targetItem != null && UIManager.instance != null && UIManager.instance.CanInteract;
 
         if (signSprite != null && playerTrans != null)
             signSprite.transform.localScale = playerTrans.localScale / 2f;
@@ -66,7 +66,7 @@ public class Sign : MonoBehaviour
 
     private void OnConfirm(InputAction.CallbackContext context)
     {
-        if (SceneTransitionController.IsTransitioning || UIManager.instance.CurrentChooseMenu != 0) return;
+        if (SceneTransitionController.IsTransitioning || !UIManager.instance.CanInteract) return;
         if (targetItem == null || !IsValidTarget()) return;
         IInteractable current = targetItem;
         current.TriggerAction();
