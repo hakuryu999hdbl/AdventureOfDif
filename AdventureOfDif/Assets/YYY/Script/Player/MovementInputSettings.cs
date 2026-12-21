@@ -17,7 +17,7 @@ public static class MovementInputSettings
     {
         gamepadButton?.Dispose();
         Changed = null;
-        Mode = GlobalSaveManager.Load().movementInputMode;
+        Mode = MovementInputPreferences.Mode;
         gamepadButton = new InputAction(type: InputActionType.Button);
         foreach (string button in new[]
         {
@@ -41,14 +41,13 @@ public static class MovementInputSettings
         if (mode == Mode)
             return;
 
-        GlobalSaveManager.SetMovementInputMode(mode);
+        MovementInputPreferences.Mode = mode;
         ApplyMode(mode);
     }
 
-    public static void DeleteGlobalSave()
+    public static void ReloadFromPreferences()
     {
-        GlobalSaveManager.DeleteGlobalSave();
-        ApplyMode(MovementInputMode.KeyboardUntilGamepadUsed);
+        ApplyMode(MovementInputPreferences.Mode);
     }
 
     private static void ApplyMode(MovementInputMode mode)

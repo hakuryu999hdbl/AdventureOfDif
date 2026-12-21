@@ -12700,6 +12700,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1931591397}
     m_Modifications:
+    - target: {fileID: 67133209947249697, guid: e031010e19ca3974dbf4a88a3f488a94,
+        type: 3}
+      propertyPath: fxSlider
+      value:
+      objectReference: {fileID: 1030486471}
+    - target: {fileID: 67133209947249697, guid: e031010e19ca3974dbf4a88a3f488a94,
+        type: 3}
+      propertyPath: bgmSlider
+      value:
+      objectReference: {fileID: 408690073}
+    - target: {fileID: 67133209947249697, guid: e031010e19ca3974dbf4a88a3f488a94,
+        type: 3}
+      propertyPath: masterSlider
+      value:
+      objectReference: {fileID: 1779942930}
     - target: {fileID: 688668239252218472, guid: e031010e19ca3974dbf4a88a3f488a94,
         type: 3}
       propertyPath: m_LocalPosition.x

@@ -21,25 +21,54 @@ public class MenuManager : MonoBehaviour
     private PlayerInputControl inputControl;
     [SerializeField] private language keyboardOnlyModeLabel;
 
+    // 早于场景中各个语言组件的 OnEnable，直接从编辑器启动菜单时也生效。
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void InitializePreferences()
+    {
+        bool initialized = PlayerPrefs.HasKey("language_initialized");
+        int savedLanguage = PlayerPrefs.GetInt("language", -1);
+        bool hasLanguage = savedLanguage >= 0 && savedLanguage <= 4;
+        if (initialized && hasLanguage) return;
+
+        // 旧版 Dif 没有初始化标记，但可能已经手动选过语言和分辨率。
+        if (!hasLanguage)
+            PlayerPrefs.SetInt("language", GetLanguageIndex(Application.systemLanguage));
+
+        if (!initialized)
+        {
+            // 在第 1 项插入 2560×1600，旧索引 1～4 只迁移一次。
+            int oldIndex = PlayerPrefs.GetInt(ResolutionIndexKey, -1);
+            if (oldIndex >= 1 && oldIndex <= 4)
+                PlayerPrefs.SetInt(ResolutionIndexKey, oldIndex + 1);
+        }
+
+        PlayerPrefs.SetInt("language_initialized", 1);
+        PlayerPrefs.Save();
+    }
+
+    private static int GetLanguageIndex(SystemLanguage systemLanguage)
+    {
+        return systemLanguage switch
+        {
+            SystemLanguage.Japanese => 0,
+            SystemLanguage.ChineseSimplified => 1,
+            SystemLanguage.ChineseTraditional => 2,
+            SystemLanguage.Korean => 4,
+            _ => 3 // 英语
+        };
+    }
+
     private void Awake()
     {
         inputControl = new PlayerInputControl();
-
-      
-
         inputControl.UI.Cancel.started += OnCancel;
         inputControl.UI.Delete.started += OnDeleteSave;
-
-        //InitLanguageOnce();//根据系统设置语言
-
-
-        //Debug.Log("目前是否根据系统语言进行设置" + PlayerPrefs.GetInt("language_initialized"));//0无设置  1已经设置好
-        Debug.Log("目前储存的语言" + PlayerPrefs.GetInt("language"));//0日语 1简体中文 2繁体中文 3英语 4韩语
-
-
     }
+
     private void Start()
     {
+        StartSetDisplayMode();
+
         AudioManager.Instance.PlayBGM(AudioManager.Instance.BGM_Theme, true);
 
         EventSystem.current.SetSelectedGameObject(null);
@@ -504,174 +533,84 @@ public class MenuManager : MonoBehaviour
     [Header("画面显示方法")]
     public GameObject DisplayMode_1;//全屏
     public GameObject DisplayMode_2;//窗口
+    public Text ResolutionsText;
 
-
-
-    void StartSetDisplayMode()
+    private const string DisplayModeKey = "DisplayMode";
+    private const string ResolutionIndexKey = "ResolutionIndex";
+    private static readonly Vector2Int[] supportedResolutions =
     {
-        bool fullscreen = PlayerPrefs.GetInt("DisplayMode", 1) == 1;
-        int resIndex = PlayerPrefs.GetInt("ResolutionIndex", 2); // 默认1080p
+        new Vector2Int(3840, 2160),
+        new Vector2Int(2560, 1600),
+        new Vector2Int(2560, 1440),
+        new Vector2Int(1920, 1080),
+        new Vector2Int(1600, 900),
+        new Vector2Int(1280, 720),
+    };
 
-        currentMode = fullscreen ? DisplayMode.Fullscreen : DisplayMode.Windowed;
+    private bool isFullscreen = true;
+    private Vector2Int selectedResolution;
 
-        //修改显示
-        if (currentMode == DisplayMode.Fullscreen)
+    private void StartSetDisplayMode()
+    {
+        isFullscreen = PlayerPrefs.GetInt(DisplayModeKey, 1) == 1;
+        int index = PlayerPrefs.GetInt(ResolutionIndexKey, -1);
+        if (index >= 0 && index < supportedResolutions.Length)
         {
-            DisplayMode_1.SetActive(true);
-            DisplayMode_2.SetActive(false);
+            selectedResolution = supportedResolutions[index];
         }
         else
         {
-            DisplayMode_1.SetActive(false);
-            DisplayMode_2.SetActive(true);
+            var desktop = Screen.currentResolution;
+            selectedResolution = new Vector2Int(desktop.width, desktop.height);
         }
 
-
-
-        var res = supportedResolutions[resIndex];
-        Screen.SetResolution(res.x, res.y, fullscreen);
-
-    }//开始设置屏幕分辨率
-
-
-
-
-    enum DisplayMode
-    {
-        Fullscreen,
-        Windowed
+        ApplyDisplaySettings();
     }
 
-    DisplayMode currentMode;
-    Resolution currentResolution;
+    private void ApplyDisplaySettings()
+    {
+        if (Application.platform != RuntimePlatform.Android)
+            Screen.SetResolution(selectedResolution.x, selectedResolution.y, isFullscreen);
 
-
+        DisplayMode_1.SetActive(isFullscreen);
+        DisplayMode_2.SetActive(!isFullscreen);
+        GetResolutionIndex_Text();
+    }
 
     public void SetFullScreenOrWindowed()
     {
-        if (currentMode == DisplayMode.Fullscreen)
-        {
-            SetDisplayMode(false);
-        }
-        else
-        {
-            SetDisplayMode(true);
-        }
-    }//设置屏幕模式活扣
+        SetDisplayMode(!isFullscreen);
+    }
 
     public void SetDisplayMode(bool fullscreen)
     {
-        Screen.fullScreen = fullscreen;
-        currentMode = fullscreen ? DisplayMode.Fullscreen : DisplayMode.Windowed;
-
-        PlayerPrefs.SetInt("DisplayMode", fullscreen ? 1 : 0);
-
-
-
-        //修改显示
-        if (currentMode == DisplayMode.Fullscreen)
-        {
-            DisplayMode_1.SetActive(true);
-            DisplayMode_2.SetActive(false);
-        }
-        else
-        {
-            DisplayMode_1.SetActive(false);
-            DisplayMode_2.SetActive(true);
-        }
-
-
-    }//设置全屏或者窗口化
-
-    Vector2Int[] supportedResolutions =
-{
-    new Vector2Int(3840, 2160),
-    new Vector2Int(2560, 1440),
-    new Vector2Int(1920, 1080),
-    new Vector2Int(1600, 900),
-    new Vector2Int(1280, 720),
-};
+        isFullscreen = fullscreen;
+        ApplyDisplaySettings();
+        PlayerPrefs.SetInt(DisplayModeKey, isFullscreen ? 1 : 0);
+        PlayerPrefs.Save();
+    }
 
     public void SetResolutionByIndex(int index)
     {
-        var res = supportedResolutions[index];
+        if (index < 0 || index >= supportedResolutions.Length) return;
 
-        Screen.SetResolution(
-            res.x,
-            res.y,
-            currentMode == DisplayMode.Fullscreen
-        );
-
-        // if (index == 0)
-        // {
-        //     //默认的就是基于当前屏幕分辨率
-        //     InitResolutions();
-        // }
-        // else
-        // {
-        //     var res = supportedResolutions[index];
-        //
-        //     Screen.SetResolution(
-        //         res.x,
-        //         res.y,
-        //         currentMode == DisplayMode.Fullscreen
-        //     );
-        // }
-
-        PlayerPrefs.SetInt("ResolutionIndex", index);
-
-        //设置屏幕分辨率文字
-        GetResolutionIndex_Text();
-
-    }//设置当前屏幕模式的分辨率
-
+        selectedResolution = supportedResolutions[index];
+        ApplyDisplaySettings();
+        PlayerPrefs.SetInt(ResolutionIndexKey, index);
+        PlayerPrefs.Save();
+    }
 
     public void ChangeResolution()
     {
-        //读取当前分辨率编号，默认1920×1080（索引2）
-        int index = PlayerPrefs.GetInt("ResolutionIndex", 2);
-
-        //切换到下一个
-        index++;
-
-        //超过最后一个后回到第一个
-        if (index >= supportedResolutions.Length)
-        {
-            index = 0;
-        }
-
-        var res = supportedResolutions[index];
-
-        Screen.SetResolution(
-            res.x,
-            res.y,
-            currentMode == DisplayMode.Fullscreen
-        );
-
-        PlayerPrefs.SetInt("ResolutionIndex", index);
-        PlayerPrefs.Save();
-
-        GetResolutionIndex_Text();
+        int index = System.Array.IndexOf(supportedResolutions, selectedResolution);
+        SetResolutionByIndex((index + 1) % supportedResolutions.Length);
     }
-
-    public Text ResolutionsText;
 
     public void GetResolutionIndex_Text()
     {
-        //设置屏幕分辨率文字
-        int index = PlayerPrefs.GetInt("ResolutionIndex");
-        ResolutionsText.text = GetResolutionLabel(index).ToString();
-
-    }//读取分辨率数字
-
-
-
-    string GetResolutionLabel(int index)
-    {
-        var r = supportedResolutions[index];
-
-        return $"{r.x}×{r.y}";
+        ResolutionsText.text = $"{selectedResolution.x}×{selectedResolution.y}";
     }
+
     #endregion
 
 
@@ -751,13 +690,18 @@ public class MenuManager : MonoBehaviour
 
 
 
+    private static void ResetPreferences()
+    {
+        PlayerPrefs.DeleteAll();
+        InitializePreferences();
+        MovementInputSettings.ReloadFromPreferences();
+    }
+
     public void InitialSetup()
     {
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
 
-        MovementInputSettings.SetMode(MovementInputMode.KeyboardUntilGamepadUsed);
-        PlayerPrefs.DeleteAll();
-        PlayerPrefs.Save();
+        ResetPreferences();
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 
@@ -793,11 +737,8 @@ public class MenuManager : MonoBehaviour
         Save_2.DeleteSaveImmediately();
         Save_3.DeleteSaveImmediately();
 
-        MovementInputSettings.DeleteGlobalSave();
-
-        // 删除所有PlayerPrefs
-        PlayerPrefs.DeleteAll();
-        PlayerPrefs.Save();
+        GlobalSaveManager.DeleteGlobalSave();
+        ResetPreferences();
      
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
