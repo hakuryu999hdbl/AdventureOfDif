@@ -27,7 +27,8 @@ MonoBehaviour:
     en: Melts fast, happiness faster.
     ko: "\uBE68\uB9AC \uB179\uC9C0\uB9CC \uD589\uBCF5\uC740 \uB354 \uBE60\uB974\uB2E4."
   Price: 8
+  category: 0
   effectType: 0
   amount: 0
   duration: 0
-  percent: 0
+  percent: 10

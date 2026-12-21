@@ -43,6 +43,7 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
 
         RoomGenerator.instance.player = this;
+        UIManager.instance.UpdateSexBar(currentSex, maxSex);
     }
 
 
@@ -92,7 +93,7 @@ public class PlayerController : MonoBehaviour
         }//被抓住/死亡后不能滑行
 
 
-        ChangeSex(1);//自然下降淫乱值（其实也是更新）
+        // ChangeSex(1); // 暂停未堕落值的自然回复，保留玻璃爱心的恢复效果。
      
 
         if (isHurt)

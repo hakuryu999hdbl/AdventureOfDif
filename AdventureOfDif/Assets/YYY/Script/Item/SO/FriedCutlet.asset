@@ -27,7 +27,8 @@ MonoBehaviour:
     en: Salt and grease, ready to fight.
     ko: "\uAE30\uB984\uACFC \uC18C\uAE08, \uC804\uD22C \uAE30\uBD84 \uC0C1\uC2B9."
   Price: 15
+  category: 0
   effectType: 0
   amount: 0
   duration: 0
-  percent: 0
+  percent: 15

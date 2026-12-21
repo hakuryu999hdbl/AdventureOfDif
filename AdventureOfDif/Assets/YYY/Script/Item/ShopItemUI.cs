@@ -1,98 +1,65 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
-using static Pathfinding.RaycastModifier;
 
 public class ShopItemUI : MonoBehaviour
 {
     public ItemData data;
-    public Animator highlightAnim;
-
-    [Header("UI")]
-    public Text priceText;       // 右侧价签
-    public Text stockText;       // “已持有 x” 可选
-
+    public Text priceText;
     public Text Name;
     public Text Introduce;
-
     public Image Item_Image;
 
-    [Header("Offer")]
-    public int finalPrice;       // 本次上架价
-    public int stock = -1;       // -1 为无限，>=0 为限量
-    public bool active;          // 上架中
+    private ShopManager shop;
+    private int finalPrice;
 
-    public void Setup(ItemData d, int price, int stockCount = -1, bool isActive = true)
+    private static readonly LocalizedText Purity = new LocalizedText
     {
-        data = d; finalPrice = price; stock = stockCount; active = isActive;
-        gameObject.SetActive(active && data != null);
-        RefreshUI();
-        SetHighlight(false);
+        ja = "純潔値", zhCN = "未堕落值", zhTW = "未墮落值", en = "Purity", ko = "순결도"
+    };
+    private static readonly LocalizedText Full = new LocalizedText
+    {
+        ja = "満タン", zhCN = "已满", zhTW = "已滿", en = "Full", ko = "최대"
+    };
+    private static readonly LocalizedText NoMoney = new LocalizedText
+    {
+        ja = "所持金不足", zhCN = "金币不足", zhTW = "金幣不足", en = "Not enough coins", ko = "코인 부족"
+    };
+
+    public void Setup(ShopManager owner, ItemData item, int price)
+    {
+        shop = owner;
+        data = item;
+        finalPrice = price;
+        Item_Image.sprite = item.icon;
+        priceText.text = price.ToString();
+        gameObject.SetActive(true);
     }
 
-    public void RefreshUI()
+    public void RefreshUI(string locale, PlayerVitals? current, int money)
     {
-        if (!gameObject.activeInHierarchy || data == null) return;
+        Name.text = data.displayName.Get(locale);
+        bool heal = data.effectType == ItemEffectType.HealInstant;
+        string stat = heal ? "HP" : Purity.Get(locale);
+        Introduce.text = $"{stat} +{data.percent:0.##}%";
+        if (!current.HasValue) return;
 
-        priceText.text = finalPrice.ToString();
-        Name.text = data.displayName.Get(ShopManager.instance.currentLocale).ToString();
-        Introduce.text = data.description.Get(ShopManager.instance.currentLocale).ToString();
-        Item_Image.sprite = data.icon;
-
-        //stockText.text = stock.ToString();//显示商店库存
-
-        //显示玩家持有数量
-        SaveData _data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
-        int owned = _data.GetItem(data.itemKey);
-
-
-
-        stockText.text = owned.ToString();
-        if (stock == 0) { gameObject.SetActive(false); }
-    }
-
-    public void SetHighlight(bool on)
-    {
-        if (!highlightAnim || highlightAnim.runtimeAnimatorController == null) return;
-        bool can = active && data != null && (stock != 0);
-        highlightAnim.SetTrigger(on && can ? "Pressed" : "Normal");
-
+        PlayerVitals before = current.Value;
+        PlayerVitals after = before;
+        bool canRecover = after.TryRestore(data);
+        float from = heal ? before.Health : before.Purity;
+        float to = heal ? after.Health : after.Purity;
+        float max = heal ? before.MaxHealth : before.MaxPurity;
+        string detail = !canRecover ? $"{from:0.#}/{max:0.#}  {Full.Get(locale)}"
+            : money < finalPrice ? NoMoney.Get(locale)
+            : $"{from:0.#} → {to:0.#}/{max:0.#}";
+        Introduce.text += "   " + detail;
+        priceText.color = money < finalPrice ? new Color(1f, 0.72f, 0.27f) : Color.white;
+        Item_Image.color = canRecover ? Color.white : Color.gray;
     }
 
     public void Buy()
     {
-        if (!active || data == null || stock == 0) return;
-
-
-        // 一次加载，贯穿整个购买流程
-        SaveData _data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
-
-        // 钱不足拦截
-        if (_data.Money < finalPrice)
-        {
-            GameFlowData.suppressNextClickSound = true;
-            AudioManager.Instance.PlayFX(AudioManager.Instance.SE_falldown);
-            return;
-        }
-
-        // ✅ 扣钱和加物品都在同一份 _data
-        _data.Money -= finalPrice;
-        _data.AddItem(data.itemKey, +1);
-
-        // ✅ 一次保存
-        SaveManager.SaveGame(_data);
-
-        // ✅ UI 更新显示
-        BalanceManager.instance.ChangeMoney(0, false);//更新钱
-        RefreshUI();
-
-        AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
-
-
-        // 限购处理
-        if (stock > 0) stock--;
-
-
+        if (isActiveAndEnabled && shop != null)
+            shop.Buy(data, finalPrice);
     }
 }

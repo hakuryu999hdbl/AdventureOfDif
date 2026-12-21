@@ -261,13 +261,7 @@ public class UIManager : MonoBehaviour
     {
 
 
-        ItemUnclockStart();//初始化【菜单界面】高亮
-
-        //PlayerPrefs.SetInt("Cola",12);
-        //PlayerPrefs.SetInt("ChocoBanana",4);
-        //PlayerPrefs.SetInt("Pudding", 3);
-        //PlayerPrefs.SetInt("Potion", 6);
-
+        // 物品栏预留给装备，消耗品不会入包。
         //初始无物品显示
         itemIcon.gameObject.SetActive(false);
         itemNameText.gameObject.SetActive(false);
@@ -405,6 +399,7 @@ public class UIManager : MonoBehaviour
     public void Open_ItemMenu()
     {
         ItemPage.SetActive(true);
+        ItemUnclockStart();
         CurrentChooseMenu = 1;
 
    
@@ -412,13 +407,6 @@ public class UIManager : MonoBehaviour
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
         EventSystem.current.SetSelectedGameObject(Back_Item);
 
-
-      
-
-        //TODO
-        //UpdateHighlight_Item();
-        //
-        //ItemUnclockStart();//初始化【菜单界面】高亮
 
         //清空物品选中显示
         if (itemIcon) itemIcon.sprite = None;
@@ -741,7 +729,7 @@ public class UIManager : MonoBehaviour
 
     public void TogglePause() 
     {
-        if (CurrentChooseMenu == DefeatMenuState)
+        if (CurrentChooseMenu == DefeatMenuState || SceneTransitionController.IsTransitioning)
             return;
 
         if (Time.unscaledTime - lastPauseTime < pauseCooldown)

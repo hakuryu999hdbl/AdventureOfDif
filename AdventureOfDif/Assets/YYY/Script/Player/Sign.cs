@@ -66,6 +66,7 @@ public class Sign : MonoBehaviour
 
     private void OnConfirm(InputAction.CallbackContext context)
     {
+        if (SceneTransitionController.IsTransitioning || UIManager.instance.CurrentChooseMenu != 0) return;
         if (targetItem == null || !IsValidTarget()) return;
         IInteractable current = targetItem;
         current.TriggerAction();
@@ -78,7 +79,10 @@ public class Sign : MonoBehaviour
         if (!other.CompareTag("Interactable")) return;
         IInteractable item = other.GetComponent<IInteractable>();
         if (item == null) return;
-        if (targetItem == null || !IsValidTarget() || targetCollider == other)
+        if (targetItem == null || !IsValidTarget() || targetCollider == other ||
+            ((item is AreaExit { ShopNumber: > 0 } || targetItem is AreaExit { ShopNumber: > 0 }) &&
+             Mathf.Abs(other.bounds.center.x - transform.position.x) <
+             Mathf.Abs(targetCollider.bounds.center.x - transform.position.x)))
         {
             targetItem = item;
             targetCollider = other;

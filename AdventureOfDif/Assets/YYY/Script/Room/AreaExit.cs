@@ -1,33 +1,16 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class AreaExit : MonoBehaviour, IInteractable
 {
-
-
-    //RoomGenerator RoomGenerator;//寻找RoomGenerator
-
-    public String ExitName;
-
-    public int ShopNumber = 0;//0离开场景出口   1超市一  2超市二   3涩情超市
+    public string ExitName;
+    public int ShopNumber; // 0 普通出口，1、2 超市，3 装备商店（预留）
     [SerializeField] private int blockedDialogueAfterSinQuestions;
-
-    private bool isLoading;
-
-    void Start() 
-    {
-        //寻找RoomGenerator
-        //RoomGenerator = GameObject.FindGameObjectWithTag("RoomGenerator").GetComponent<RoomGenerator>();
-    }
-
 
     public void TriggerAction()
     {
-        if (isLoading || RoomGenerator.instance == null) return;
+        if (RoomGenerator.instance == null || SceneTransitionController.IsTransitioning) return;
         UIManager ui = UIManager.instance;
-        if (ui != null && ui.CurrentChooseMenu == UIManager.AvgMenuState)
+        if (ui != null && ui.CurrentChooseMenu != 0)
             return;
 
         if (blockedDialogueAfterSinQuestions > 0 && GameFlowData.SinQuestionsCompleted && ui != null)
@@ -42,9 +25,9 @@ public class AreaExit : MonoBehaviour, IInteractable
             return;
         }
 
-        if (ShopNumber < 0 || ShopNumber > 3)
+        if (ShopNumber < 0 || ShopNumber > 2)
         {
-            Debug.LogWarning($"{name}: 未知的 ShopNumber = {ShopNumber}", this);
+            Debug.LogWarning($"{name}: 商店 {ShopNumber} 尚未开放", this);
             return;
         }
 
@@ -57,7 +40,6 @@ public class AreaExit : MonoBehaviour, IInteractable
             SaveManager.SaveGame(saveData);
         }
 
-        isLoading = true;
         if (ShopNumber == 0)
         {
             RoomGenerator.instance.LoadNextArea();

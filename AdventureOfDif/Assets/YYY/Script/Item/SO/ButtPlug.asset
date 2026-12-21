@@ -27,6 +27,7 @@ MonoBehaviour:
     en: A dull fullness that reaches the core.
     ko: "\uC911\uC2EC\uAE4C\uC9C0 \uC804\uD574\uC9C0\uB294 \uBB35\uC9C1\uD55C \uCDA9\uB9CC."
   Price: 3
+  category: 1
   effectType: 0
   amount: 0
   duration: 0

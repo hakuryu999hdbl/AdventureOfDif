@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -8,7 +6,7 @@ public class ItemOptionUI : MonoBehaviour,
     ISelectHandler,
     IDeselectHandler
 {
-    public string itemKey;           // 例如 "ITEM_Potion"
+    public string itemKey;           // 装备标识，读取存档时以 data.itemKey 为准
     public Animator highlightAnim;   // 或 GameObject highlightObj
     public bool unlocked;            // 有无获得（数量>0 等同解锁）
     public int quantity;             // 数量
@@ -19,13 +17,12 @@ public class ItemOptionUI : MonoBehaviour,
 
     public void RefreshFromSave()
     {
-        SaveData _data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
-        this.quantity = _data.GetItem(data.itemKey);
+        quantity = data != null && data.category == ItemCategory.Equipment
+            ? SaveManager.LoadGame(GameFlowData.CurrentPlayer).GetItem(data.itemKey) : 0;
 
         unlocked = quantity > 0;
         gameObject.SetActive(unlocked);
         SetHighlight(false);
-        // TODO: 刷新数量文字
         Quantity.text = quantity.ToString();
     }
 
@@ -49,82 +46,8 @@ public class ItemOptionUI : MonoBehaviour,
         }
     }
 
-    public void UseItem()
-    {
-        if (!unlocked || quantity <= 0) return;
-
-        // TODO: 实际消耗逻辑
-        quantity--;
-        SaveData _data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
-        _data.SetItem(data.itemKey, quantity);
-        SaveManager.SaveGame(_data);
-
-        Debug.Log($"使用物品：{itemKey} 剩余数量：{quantity}");
-
-
-        switch(itemKey)
-        {
-            case "Pudding":
-                RoomGenerator.instance.player.character.Heal(100);
-                break;
-            case "Cola":
-                RoomGenerator.instance.player.character.Heal(200);
-                break;
-            case "ChocoBanana":
-                RoomGenerator.instance.player.character.Heal(300);
-                break;
-            case "Cone":
-                RoomGenerator.instance.player.character.Heal(500);
-                break;
-            case "CreamRoll":
-                RoomGenerator.instance.player.character.Heal(700);
-                break;
-            case "FriedCutlet":
-                RoomGenerator.instance.player.character.Heal(1000);
-                break;
-            case "Potion":
-               // UIManager.instance.player.ChangeSex(100);
-                break;
-            case "Incense":
-               // UIManager.instance.player.ChangeSex(200);
-                break;
-            case "ButtPlug":
-               // UIManager.instance.player.ChangeSex(500);
-                break;
-            case "Vibrator":
-               // UIManager.instance.player.ChangeSex(1000);
-                break;
-        }
-
-        //刷新面板
-        UIManager.instance.ShowItemInfo(data, quantity);
-
-        // 数量用尽
-        if (quantity <= 0)
-        {
-            unlocked = false;
-
-            // 若“我”正是当前选中，先把选择挪走
-            if (UIManager.instance.IsCurrentItem(this))
-            {
-                // 你希望向右/向下选谁就传什么步长（网格 3 列就传 +1 或 +3）
-                UIManager.instance.MoveSelection_Item(+1); // 或 +3
-            }
-
-            // 再把自己隐藏
-            gameObject.SetActive(false);
-            return;
-        }
-        else 
-        {
-            //SetHighlight(true);//还是让自己显示
-        }
-
-
-        RefreshFromSave();//使用完物品刷新
-
-    }
-
+    // 保留原按钮绑定，仅预览装备，不扣除旧存档数量。
+    public void UseItem() => SetHighlight(true);
 
     public void OnSelect(BaseEventData eventData)
     {
@@ -134,8 +57,4 @@ public class ItemOptionUI : MonoBehaviour,
     {
         SetHighlight(false);
     }
-    //public void OnSubmit(BaseEventData eventData)
-    //{
-    //    UseItem();
-    //}
 }

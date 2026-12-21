@@ -1235,8 +1235,8 @@ public class EnemyController : MonoBehaviour
 
 
 
-        //给玩家加钱
-        BalanceManager.instance.ChangeMoney(Random.Range(5, 11), false);//更新钱
+        BalanceManager.instance.ChangeMoney(Random.Range(5, 11));
+        RoomGenerator.instance.TryDropConsumable(transform.position);
 
     }
     public GameObject Enemy_All;

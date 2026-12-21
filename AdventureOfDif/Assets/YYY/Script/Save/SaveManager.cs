@@ -8,10 +8,13 @@ using System.Linq;
 
 public static class SaveManager
 {
+    // 直接运行 YYY 时没有选择存档，金币和清敌进度只在本次运行中保留。
+    private static SaveData preview;
+
     public static bool IsEncounterCleared(EncounterAreaId areaId, int encounterNumber)
     {
         string slotName = GameFlowData.CurrentPlayer;
-        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
+        if (areaId == EncounterAreaId.Unassigned)
             return false;
 
         SaveData data = LoadGame(slotName);
@@ -22,7 +25,7 @@ public static class SaveManager
     public static void SaveEncounterClear(EncounterAreaId areaId, int encounterNumber)
     {
         string slotName = GameFlowData.CurrentPlayer;
-        if (areaId == EncounterAreaId.Unassigned || string.IsNullOrEmpty(slotName))
+        if (areaId == EncounterAreaId.Unassigned)
             return;
 
         SaveData data = LoadGame(slotName);
@@ -48,6 +51,12 @@ public static class SaveManager
 
     public static void SaveGame(SaveData data)
     {
+        if (string.IsNullOrEmpty(data.slotName))
+        {
+            preview = data;
+            return;
+        }
+
         data.saveTime = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); // 更新时间
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(GetPath(data.slotName), json);
@@ -56,6 +65,9 @@ public static class SaveManager
 
     public static SaveData LoadGame(string saveName)
     {
+        if (string.IsNullOrEmpty(saveName))
+            return preview ??= new SaveData(null);
+
         string path = GetPath(saveName);
         if (File.Exists(path))
         {

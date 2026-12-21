@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 // 多语言文本
 [System.Serializable]
@@ -25,11 +23,17 @@ public struct LocalizedText
     }
 }
 
+public enum ItemCategory
+{
+    Consumable,
+    Equipment
+}
+
 public enum ItemEffectType
 {
-    HealInstant,      // 立刻回血 amount
+    HealInstant,      // 恢复生命值
     HealOverTime,     // 持续回血 amount, duration
-    ArousalInstant,   // 立刻涨“性值”(ChangeSex) amount
+    RestorePurity,    // 恢复未堕落值
     ArousalOverTime,  // 持续涨“性值” amount, duration
     BuffMoveSpeed,    // 移速加成 pct, duration
     Cleanse           // 驱散/清除异常
@@ -47,8 +51,13 @@ public class ItemData : ScriptableObject
     public int Price = 0;            //价格
 
     // 效果
+    public ItemCategory category;
     public ItemEffectType effectType;
     public int amount = 0;            // 通用强度
     public float duration = 0f;       // 持续时间(秒)
-    public float percent = 0f;        // 百分比效果（例如移速）
+    [Range(0, 100), Tooltip("按上限恢复的百分比，如 15 表示恢复 15%")]
+    public float percent;
+
+    public bool IsConsumable => category == ItemCategory.Consumable && percent > 0 &&
+        (effectType == ItemEffectType.HealInstant || effectType == ItemEffectType.RestorePurity);
 }

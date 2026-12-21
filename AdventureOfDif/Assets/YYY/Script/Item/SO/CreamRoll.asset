@@ -27,7 +27,8 @@ MonoBehaviour:
     en: Fluffy swirl, a solid bite of recovery.
     ko: "\uD3ED\uC2E0\uD55C \uD55C \uBC14\uD034, \uB4E0\uB4E0\uD55C \uD68C\uBCF5."
   Price: 20
+  category: 0
   effectType: 0
   amount: 0
   duration: 0
-  percent: 0
+  percent: 15

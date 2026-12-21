@@ -12,6 +12,15 @@ public class SceneTransitionController : MonoBehaviour
     public static SceneTransitionController Instance { get; private set; }
 
     private bool isTransitioning;
+    public static bool IsTransitioning => Instance != null && Instance.isTransitioning;
+
+    public static void Load(string sceneName)
+    {
+        if (Instance != null)
+            Instance.StartGame(sceneName);
+        else
+            SceneManager.LoadScene(sceneName);
+    }
 
 
     private void Awake()
@@ -93,7 +102,7 @@ public class SceneTransitionController : MonoBehaviour
             transitionMaterial.SetFloat("_FillValue", value);
 
 
-            timer += Time.deltaTime;
+            timer += Time.unscaledDeltaTime;
             yield return null;
         }
 

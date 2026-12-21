@@ -9,9 +9,13 @@ using UnityEngine.SceneManagement;
 public class RoomGenerator : MonoBehaviour
 {
     public static RoomGenerator instance { get; private set; }
+    [SerializeField] private SceneTransitionController transitionPrefab;
     void Awake()
     {
         instance = this;
+        // 从编辑器直接启动 YYY 时，也使用主菜单的过场动画。
+        if (SceneTransitionController.Instance == null && transitionPrefab != null)
+            Instantiate(transitionPrefab);
     }
 
     // Start is called before the first frame update
@@ -77,22 +81,7 @@ public class RoomGenerator : MonoBehaviour
 
 
         Scan();
-
-
-
-
-        player.character.LoadTempState();
-
-
-        //Invoke("SetEnemy", 1f);
-        //Invoke("SetEnemy", 1.5f);
-        //Invoke("SetEnemy", 2f);
-        //Invoke("SetEnemy", 2.5f);
-        //Invoke("SetEnemy", 3f);
-        //Invoke("SetEnemy", 3.5f);
-
     }
-
 
     public PlayerController player;
 
@@ -173,33 +162,29 @@ public class RoomGenerator : MonoBehaviour
     }//放置相机边界
 
 
-    public void LoadNextArea() 
+    public void LoadNextArea() => LeaveArea("YYY");
+
+    public void LoadShop() => LeaveArea("Shop");
+
+    private void LeaveArea(string scene)
     {
-        //当玩家进入下一给场景的时候记录数值
-        player.character.SaveTempState();
-
-
-
-
-        SceneTransitionController transition = FindFirstObjectByType<SceneTransitionController>();
-
-        if (transition != null)
-        {
-            transition.StartGame("YYY");
-            //FindObjectOfType<SceneTransitionController>().StartGame("YYY");
-        }
-        else
-        {
-            //为了直接打开YYY场景也可以跳转
-            SceneManager.LoadScene("YYY", LoadSceneMode.Single);
-        }
-
+        GameFlowData.playerVitals = new PlayerVitals(player);
+        SceneTransitionController.Load(scene);
     }
 
-    public void LoadShop() 
+    [Header("击败敌人掉落消耗品")]
+    [Range(0, 1)] public float dropChance = 0.5f;
+    public ConsumablePickup[] consumableDrops;
+
+    public void TryDropConsumable(Vector3 position)
     {
-        SceneTransitionController transition = FindFirstObjectByType<SceneTransitionController>();
-        transition.StartGame("Shop");
+        if (consumableDrops == null || consumableDrops.Length == 0 ||
+            (dropChance < 1f && Random.value >= dropChance))
+            return;
+
+        ConsumablePickup pickup = consumableDrops[Random.Range(0, consumableDrops.Length)];
+        if (pickup != null && pickup.data != null && pickup.data.IsConsumable)
+            Instantiate(pickup, position, Quaternion.identity);
     }
 
     #endregion
