@@ -292,7 +292,7 @@ public class UIManager : MonoBehaviour
             SceneTransitionController.IsTransitioning || playerController.isDead) return;
 
         menuBeforePause = CurrentChooseMenu;
-        firstSelected = CurrentChooseMenu == 0 ? null : EventSystem.current.currentSelectedGameObject;
+        firstSelected = CurrentChooseMenu == 0 ? null : SelectionRecoveryInputModule.SelectionToRemember;
         CurrentChooseMenu = PauseState;
         Time.timeScale = 0;
         playerController.DisableGameplayInput();

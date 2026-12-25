@@ -469,8 +469,7 @@ public class MenuManager : MonoBehaviour
         pendingDeleteSlot = slot;
 
         // 记录确认窗口关闭后，要重新选中的存档槽位
-        DeleteConfirmReturnSelected =
-            EventSystem.current.currentSelectedGameObject;
+        DeleteConfirmReturnSelected = slot.gameObject;
 
         DeleteConfirmMenu.SetActive(true);
 

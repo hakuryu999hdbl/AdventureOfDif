@@ -299,8 +299,13 @@ public class EquipmentMenu : MonoBehaviour
 
     private void LateUpdate()
     {
-        // 点击空白后恢复键盘和手柄焦点。
-        if (!Open || EventSystem.current.currentSelectedGameObject != null) return;
+        // 悬停时由输入模块记住原来的位置，不能在同一帧又点亮另一格。
+        if (!Open) return;
+        var system = EventSystem.current;
+        if (system.currentSelectedGameObject != null ||
+            (system.currentInputModule is SelectionRecoveryInputModule module && module.MouseHover != null)) return;
+
+        // 点击空白后仍保留原来的默认焦点。
         if (page == 0) Focus(entries[current].button);
         else Focus(tabs[page]);
     }

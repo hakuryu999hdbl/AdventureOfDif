@@ -48,6 +48,10 @@ public class CGManager : MonoBehaviour
     private void LateUpdate()
     {
         GameObject selection = eventSystem.currentSelectedGameObject;
+        // 缩略图没有内置的悬停效果，边框也要跟随当前输入方式。
+        if (eventSystem.currentInputModule is SelectionRecoveryInputModule module && module.MouseHover != null)
+            selection = module.MouseHover;
+
         if (selection != lastSelection)
         {
             RefreshSelection(selection);
