@@ -8,6 +8,7 @@ public class Character : MonoBehaviour, IDamageable
     [Header("数值")]
     public float maxHealth;
     public float currentHealth;
+    public bool IsLowHealth => currentHealth < maxHealth * 0.5f;
    
 
     [Header("受伤无敌")]

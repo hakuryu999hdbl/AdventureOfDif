@@ -63,6 +63,85 @@ MonoBehaviour:
   Attack_hit1: {fileID: 8300000, guid: a63cad09ac3adaa40bfdfb52329f97f3, type: 3}
   Attack_hit2: {fileID: 8300000, guid: 91c423cd6560ca04bbd32c0fd3694ef1, type: 3}
   Attack_hit3: {fileID: 8300000, guid: 5daa24a310337ce428741d97b6a50495, type: 3}
+  Dif_attack_light1: {fileID: 8300000, guid: f5097367a8d417948993cc6562df322d, type: 3}
+  Dif_attack_light2: {fileID: 8300000, guid: 4d793958f08a9a54da0a886094b31bda, type: 3}
+  Dif_attack_light3: {fileID: 8300000, guid: 90cfe2e8721418249a7d5b4f99358b1a, type: 3}
+  Dif_attack_light4: {fileID: 8300000, guid: 14d70b6153304304e965f3474cba5500, type: 3}
+  Dif_attack_medium1: {fileID: 8300000, guid: 3170f907b2de5d9458bdde52ea5164cb, type: 3}
+  Dif_attack_medium2: {fileID: 8300000, guid: 9904ba0562d606145a5c76eadcf9f873, type: 3}
+  Dif_attack_medium3: {fileID: 8300000, guid: f92416cb57b087f49bf7df6780385840, type: 3}
+  Dif_attack_medium4: {fileID: 8300000, guid: a9c750d7503d8ee49bf744fb6de3770d, type: 3}
+  Dif_attack_heavy1: {fileID: 8300000, guid: 6db8f31ae59a5324abc13fd0bb1b466e, type: 3}
+  Dif_attack_heavy2: {fileID: 8300000, guid: 1dffa545bc658fe41b048af5a0ccb878, type: 3}
+  Dif_attack_heavy3: {fileID: 8300000, guid: c7762c26322996c488a9b2fcddca42d0, type: 3}
+  Dif_attack_heavy4: {fileID: 8300000, guid: 6e64c0fd08c48234f92c6d309b00ae8c, type: 3}
+  Dif_attack_charge1: {fileID: 8300000, guid: 6eccb474a6f562249b9765617b02e69c, type: 3}
+  Dif_attack_charge2: {fileID: 8300000, guid: bca7c6f5901aa1646ba01142bf50900d, type: 3}
+  Dif_attack_charge3: {fileID: 8300000, guid: b097f884c8f0573469e5458f03b622b0, type: 3}
+  Dif_attack_throw1: {fileID: 8300000, guid: c6f7b05110eca0747bc34c1629475ee0, type: 3}
+  Dif_attack_throw2: {fileID: 8300000, guid: 9cf135faee4df264cb69575aefd16dfb, type: 3}
+  Dif_attack_throw3: {fileID: 8300000, guid: d7f9a4903d39ada4c85d06e6503f937d, type: 3}
+  Dif_damage_light1: {fileID: 8300000, guid: 757681fda57d93947b3e035d308c3968, type: 3}
+  Dif_damage_light2: {fileID: 8300000, guid: dcb1aaa981e493846b6ef513b26f34bb, type: 3}
+  Dif_damage_light3: {fileID: 8300000, guid: 7cac9051d47298f48ad1be3a9625164d, type: 3}
+  Dif_damage_light4: {fileID: 8300000, guid: ccc0304d5112b4540b39452c790a231b, type: 3}
+  Dif_damage_light5: {fileID: 8300000, guid: d9b91c01521787d49b1a694f882f8c09, type: 3}
+  Dif_damage_medium1: {fileID: 8300000, guid: 522853ea21913174fb85cb4ed3128102, type: 3}
+  Dif_damage_medium2: {fileID: 8300000, guid: 6a882961e03acc04e843a57c5406e366, type: 3}
+  Dif_damage_medium3: {fileID: 8300000, guid: 046d110a622acd6469092ae5195c3736, type: 3}
+  Dif_damage_medium4: {fileID: 8300000, guid: e9f53e42eb827ea4791cdf7779122d4f, type: 3}
+  Dif_damage_medium5: {fileID: 8300000, guid: a51a76060870ecb49adf361df0440f9e, type: 3}
+  Dif_damage_heavy1: {fileID: 8300000, guid: b03df0a6b2120604eb3c371ff10d0e61, type: 3}
+  Dif_damage_heavy2: {fileID: 8300000, guid: 062dd3b0adbe578428eff5de695cfd8e, type: 3}
+  Dif_damage_heavy3: {fileID: 8300000, guid: f2bc4c2818c45634d9d7673520ff6513, type: 3}
+  Dif_damage_heavy4: {fileID: 8300000, guid: 2c4c551efe0e0fe47999c6c0ecb72530, type: 3}
+  Dif_damage_heavy5: {fileID: 8300000, guid: d3fe3135bcec15745a7e421c47bd3fe4, type: 3}
+  Dif_damage_knocked_back1: {fileID: 8300000, guid: 23c78bb865e201a42b92108ecd230143,
+    type: 3}
+  Dif_damage_knocked_back2: {fileID: 8300000, guid: 0b6ec4dd98ff2f84a8df26cb916c6cf0,
+    type: 3}
+  Dif_damage_knocked_back3: {fileID: 8300000, guid: 4e28e00549c43144484d9fb0f5033c93,
+    type: 3}
+  Dif_damage_fall1: {fileID: 8300000, guid: de79ce60f9ca723479d629aa122dfae7, type: 3}
+  Dif_damage_fall2: {fileID: 8300000, guid: 9f2ceaa4701282e45a9497d764701edd, type: 3}
+  Dif_damage_fall3: {fileID: 8300000, guid: 7e0aefd5e8dd55447b2f57e48e188ac5, type: 3}
+  Dif_die1: {fileID: 8300000, guid: 898d2a6571a146e39aa67de40babfd95, type: 3}
+  Dif_die2: {fileID: 8300000, guid: b2d606a944874da98b3f10e422f2825a, type: 3}
+  Dif_die3: {fileID: 8300000, guid: 8cd37636f8174c8e8cf90f91e02b8bf0, type: 3}
+  Dif_breath_low_health1: {fileID: 8300000, guid: b0e9707cba0c4b3fb34f45bff2d0d669, type: 3}
+  Dif_breath_low_health2: {fileID: 8300000, guid: 1c8c0f6682294c8bb381806c87509cfd, type: 3}
+  Dif_breath_down1: {fileID: 8300000, guid: 0f8e6c89936b4e179233611d568c0f60, type: 3}
+  Dif_breath_down2: {fileID: 8300000, guid: 4d56271c5ac340a6b87c4aeb2e1487b2, type: 3}
+  Dif_breath_down3: {fileID: 8300000, guid: 41282288efe24d1e827678eaea42125f, type: 3}
+  Dif_getup1: {fileID: 8300000, guid: 86181a9f6c2f47a0b00a4d70465835a5, type: 3}
+  Dif_getup2: {fileID: 8300000, guid: 38e2924848c549829760417ac437bc0a, type: 3}
+  Dif_getup3: {fileID: 8300000, guid: fa5b52ff5bb74d9682209e21aa81d6bd, type: 3}
+  Dif_battle_start1: {fileID: 8300000, guid: 253c693b912d43efbbe62799becd7ea6, type: 3}
+  Dif_battle_start2: {fileID: 8300000, guid: 4637558f56db4e0ab83818057ef3f246, type: 3}
+  Dif_battle_start3: {fileID: 8300000, guid: 4ad8873e92c244e793a73b583becbbd8, type: 3}
+  Dif_battle_start4: {fileID: 8300000, guid: 472fcbf6ba694ab0a5b30ab6c2f47def, type: 3}
+  Dif_battle_start5: {fileID: 8300000, guid: 9b452ba91a08493a83665d359f93b612, type: 3}
+  Dif_battle_victory1: {fileID: 8300000, guid: 8d1b2a019fe74fab868221f06371ee03, type: 3}
+  Dif_battle_victory2: {fileID: 8300000, guid: 7a59523e42eb4c0a8d86fc4cde818374, type: 3}
+  Dif_battle_victory3: {fileID: 8300000, guid: 0b165f647091491facffbe6c9767e4f4, type: 3}
+  Dif_battle_defeat1: {fileID: 8300000, guid: 9f44d9ea859c4a958c8433684d54047c, type: 3}
+  Dif_battle_defeat2: {fileID: 8300000, guid: d8f9f6e042c446e8847eaa3b12b4d81f, type: 3}
+  Dif_battle_defeat3: {fileID: 8300000, guid: 16bd41be0827415798250e576d70ec1e, type: 3}
+  Dif_Licking1: {fileID: 8300000, guid: 081d4ae8694eda34494daf039010f515, type: 3}
+  Dif_Licking2: {fileID: 8300000, guid: 0cd0bc834198c83429c3854bd0d64de0, type: 3}
+  Dif_Licking3: {fileID: 8300000, guid: 7cf8885c5b08d2649870c4b8e51954ea, type: 3}
+  Dif_Milking1: {fileID: 8300000, guid: 952d2d8b86695f94db33c0741e170316, type: 3}
+  Dif_Milking2: {fileID: 8300000, guid: 3d46ddbf7b138d148b066fa2eb821845, type: 3}
+  Dif_Milking3: {fileID: 8300000, guid: f48775fab28b4f5479061d6e45ccf876, type: 3}
+  Dif_BearHug1: {fileID: 8300000, guid: 7bdfd82386ef5b24aaec1df8620a1c9c, type: 3}
+  Dif_BearHug2: {fileID: 8300000, guid: efed8b6918f2f8842a3fd5daec4a3d01, type: 3}
+  Dif_BearHug3: {fileID: 8300000, guid: a647db328715c204ea44bec86c4d71a8, type: 3}
+  Dif_Fera1: {fileID: 8300000, guid: 9ba84946aad15ed428b999f6c5593b71, type: 3}
+  Dif_Fera2: {fileID: 8300000, guid: 67836901018796c418a399af1019a92e, type: 3}
+  Dif_Fera3: {fileID: 8300000, guid: 7ad1266d491ed6d4daa94b0d07555cae, type: 3}
+  Dif_Trampling1: {fileID: 8300000, guid: b3e3c314efd542998cb3a98261bf49e3, type: 3}
+  Dif_Trampling2: {fileID: 8300000, guid: 276d0557ecd44617812f8f99d1e96e97, type: 3}
+  Dif_Trampling3: {fileID: 8300000, guid: b38d8df16a3b427cbffe928e05d55848, type: 3}
   UI_Click: {fileID: 8300000, guid: e593f642bff174749a24f7b0e530bbfd, type: 3}
   UI_Select: {fileID: 8300000, guid: 782703e41dd64334197c3649b6273c2a, type: 3}
   SE_falldown: {fileID: 8300000, guid: 8b0cc1145b5005942a62901641234d17, type: 3}

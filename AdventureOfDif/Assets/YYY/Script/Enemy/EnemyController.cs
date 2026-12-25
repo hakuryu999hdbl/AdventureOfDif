@@ -626,11 +626,13 @@ public class EnemyController : MonoBehaviour
 
     public void StartPlayerStruggle()
     {
-        if (!isCatching || capturedPlayer == null)
+        if (!isCatching || capturedPlayer == null ||
+            !capturedPlayer.isCaptured || capturedPlayer.catchingEnemy != this)
             return;
 
         captureLoopStarted = true;
         capturedPlayer.StartStruggle(this);
+        frameEvents.StartCaptureLoop(this);
     }//开启挣扎
 
 

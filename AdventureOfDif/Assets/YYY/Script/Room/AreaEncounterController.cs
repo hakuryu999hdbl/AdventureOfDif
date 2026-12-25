@@ -128,12 +128,15 @@ public class AreaEncounterController : MonoBehaviour
 
     private IEnumerator RunEncounter(List<GameObject[]> encounterWaves, Transform[] validSpawnPoints)
     {
+        RoomGenerator room = RoomGenerator.instance;
+        PlayerController player = room.player;
+        bool battleStarted = false;
         var checkInterval = new WaitForSeconds(1f);
         for (int waveIndex = 0; waveIndex < encounterWaves.Count; waveIndex++)
         {
             if (waveIndex > 0)
             {
-                StageClearBanner banner = RoomGenerator.instance.stageClearBanner;
+                StageClearBanner banner = room.stageClearBanner;
                 // 仅有一波追加敌人时，仍使用 WAVE 1 提示。
                 bool isFinalWave = waveIndex > 1 && waveIndex == encounterWaves.Count - 1;
                 if (banner != null && banner.PlayWave(waveIndex, isFinalWave))
@@ -145,6 +148,14 @@ public class AreaEncounterController : MonoBehaviour
             }
 
             SpawnWave(encounterWaves[waveIndex], validSpawnPoints);
+            // 同一个生成器只在首次实际刷出敌人时播放开战台词。
+            if (!battleStarted && aliveEnemies.Count > 0)
+            {
+                battleStarted = true;
+                if (!room.gameOver && !player.isDead)
+                    player.frameEvents._Dif_battle_start();
+            }
+
             do
             {
                 yield return checkInterval;
@@ -152,6 +163,9 @@ public class AreaEncounterController : MonoBehaviour
             }
             while (aliveEnemies.Count > 0);
         }
+
+        if (battleStarted && !room.gameOver && !player.isDead)
+            player.frameEvents._Dif_battle_victory();
 
         SaveManager.SaveEncounterClear(areaId, encounterNumber);
 
@@ -172,7 +186,7 @@ public class AreaEncounterController : MonoBehaviour
         if (ui.CurrentChooseMenu == UIManager.AvgMenuState)
             yield return new WaitUntil(() => ui.CurrentChooseMenu != UIManager.AvgMenuState);
 
-        RoomGenerator.instance.stageClearBanner?.Play();
+        room.stageClearBanner?.Play();
     }
 
     private void UnlockExits()

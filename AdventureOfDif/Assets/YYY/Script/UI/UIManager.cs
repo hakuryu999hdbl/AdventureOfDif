@@ -88,8 +88,7 @@ public class UIManager : MonoBehaviour
             return;
         }
 
-        if (playerController.character.currentHealth <
-            playerController.character.maxHealth * 0.5f)
+        if (playerController.character.IsLowHealth)
         {
             HeadIcon.sprite = HeadIcon_1;
             return;
@@ -536,7 +535,7 @@ public class UIManager : MonoBehaviour
     {
         var persentage = character.currentHealth / character.maxHealth;//将百分比传输
         OnHealthChange(persentage);
-
+        UpdateHeadIcon();
     }
 
 

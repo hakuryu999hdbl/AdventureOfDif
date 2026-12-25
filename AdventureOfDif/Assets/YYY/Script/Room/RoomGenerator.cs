@@ -238,6 +238,7 @@ public class RoomGenerator : MonoBehaviour
         }
 
         End_CG.SetActive(true);
+        player.frameEvents._Dif_battle_defeat();
         UIManager.instance.OpenDefeatMenu(End_CG.GetComponent<Animator>());
     }
 

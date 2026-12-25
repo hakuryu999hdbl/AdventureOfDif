@@ -117,6 +117,41 @@ public class AudioManager : MonoBehaviour
     public AudioClip Attack_sword_clash1, Attack_sword_clash2, Attack_sword_clash3;
     public AudioClip Attack_hit1, Attack_hit2, Attack_hit3;
 
+
+    public AudioClip Dif_attack_light1, Dif_attack_light2, Dif_attack_light3, Dif_attack_light4;
+    public AudioClip Dif_attack_medium1, Dif_attack_medium2, Dif_attack_medium3, Dif_attack_medium4;
+    public AudioClip Dif_attack_heavy1, Dif_attack_heavy2, Dif_attack_heavy3, Dif_attack_heavy4;
+    public AudioClip Dif_attack_charge1, Dif_attack_charge2, Dif_attack_charge3;
+
+    public AudioClip Dif_attack_throw1, Dif_attack_throw2, Dif_attack_throw3;
+
+
+
+    public AudioClip Dif_damage_light1, Dif_damage_light2, Dif_damage_light3, Dif_damage_light4, Dif_damage_light5;
+    public AudioClip Dif_damage_medium1, Dif_damage_medium2, Dif_damage_medium3, Dif_damage_medium4, Dif_damage_medium5;
+    public AudioClip Dif_damage_heavy1, Dif_damage_heavy2, Dif_damage_heavy3, Dif_damage_heavy4, Dif_damage_heavy5;
+
+
+    public AudioClip Dif_damage_knocked_back1, Dif_damage_knocked_back2, Dif_damage_knocked_back3;
+    public AudioClip Dif_damage_fall1, Dif_damage_fall2, Dif_damage_fall3;
+
+    public AudioClip Dif_die1, Dif_die2, Dif_die3;
+    public AudioClip Dif_breath_low_health1, Dif_breath_low_health2;
+    public AudioClip Dif_breath_down1, Dif_breath_down2, Dif_breath_down3;
+    public AudioClip Dif_getup1, Dif_getup2, Dif_getup3;
+
+    public AudioClip Dif_battle_start1, Dif_battle_start2, Dif_battle_start3, Dif_battle_start4, Dif_battle_start5;
+    public AudioClip Dif_battle_victory1, Dif_battle_victory2, Dif_battle_victory3;
+    public AudioClip Dif_battle_defeat1, Dif_battle_defeat2, Dif_battle_defeat3;
+
+    [Header("Dif 双人动画循环音（Enemy_1 至 Enemy_5）")]
+    public AudioClip Dif_Licking1, Dif_Licking2, Dif_Licking3;
+    public AudioClip Dif_Milking1, Dif_Milking2, Dif_Milking3;
+    public AudioClip Dif_BearHug1, Dif_BearHug2, Dif_BearHug3;
+    public AudioClip Dif_Fera1, Dif_Fera2, Dif_Fera3;
+    public AudioClip Dif_Trampling1, Dif_Trampling2, Dif_Trampling3;
+
+    [Header("界面和场景音效")]
     public AudioClip UI_Click, UI_Select;
 
     public AudioClip SE_falldown;
