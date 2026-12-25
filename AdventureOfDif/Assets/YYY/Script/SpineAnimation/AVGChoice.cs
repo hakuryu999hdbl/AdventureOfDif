@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class AVGChoice : MonoBehaviour
@@ -20,6 +21,8 @@ public class AVGChoice : MonoBehaviour
 
     private readonly bool[] answered = new bool[QuestionCount];
     private int firstQuestion;
+    private GameObject lastSelection;
+    private GameObject previewedChoice;
     private Button[] buttons;
     private Text[] labels;
     private string[] defaultLabels;
@@ -100,13 +103,16 @@ public class AVGChoice : MonoBehaviour
 
         canConfirm = false;
         choiceOpenTime = Time.unscaledTime;
+        previewedChoice = null;
 
-        // 默认选中第一个选项
-        EventSystem.current?.SetSelectedGameObject(choiceButtons[0]);
+        // 每次打开都保留第一项的焦点，默认选中不触发试听。
+        lastSelection = choiceButtons[0];
+        EventSystem.current?.SetSelectedGameObject(lastSelection);
     }
 
     public void CloseChoice()
     {
+        dialogSystem.StopVoice();
         EventSystem eventSystem = EventSystem.current;
         if (eventSystem != null &&
             System.Array.IndexOf(choiceButtons, eventSystem.currentSelectedGameObject) >= 0)
@@ -129,7 +135,7 @@ public class AVGChoice : MonoBehaviour
         dialogSystem.LoadChoice(firstQuestion + choiceIndex);
     }
 
-    private void Update()
+    private void LateUpdate()
     {
         if (!canConfirm &&
             Time.unscaledTime - choiceOpenTime >= confirmCooldown)
@@ -137,7 +143,33 @@ public class AVGChoice : MonoBehaviour
             canConfirm = true;
         }
 
-        GameObject selected = EventSystem.current?.currentSelectedGameObject;
+        // 与项目的输入模块一致，鼠标悬停不一定会触发 OnSelect。
+        EventSystem system = EventSystem.current;
+        GameObject selected = system?.currentSelectedGameObject;
+        bool moved = selected != lastSelection;
+        lastSelection = selected;
+        if (system?.currentInputModule is SelectionRecoveryInputModule module && module.MouseActive)
+        {
+            selected = module.MouseHover;
+            // 面板出现在静止的鼠标下时不播放，手动移到第一项仍可试听。
+            moved = Mouse.current != null && Mouse.current.delta.ReadValue() != Vector2.zero;
+        }
+
+        if (selected != previewedChoice)
+        {
+            int index = moved ? System.Array.IndexOf(choiceButtons, selected) : -1;
+            if (index >= 0 && buttons[index].IsInteractable())
+            {
+                previewedChoice = selected;
+                dialogSystem.PreviewChoice(firstQuestion + index);
+            }
+            else if (previewedChoice != null)
+            {
+                previewedChoice = null;
+                dialogSystem.StopVoice();
+            }
+        }
+
         for (int i = 0; i < bubbles.Length; i++)
         {
             float speed = choiceButtons[i] == selected ? 2.7f : 1.8f;

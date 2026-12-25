@@ -23,6 +23,9 @@ public class FrameEvents : MonoBehaviour
     private AudioSource voiceAudioS;
     [SerializeField, Tooltip("Dif 的循环音源，单次语音播放时暂停并保留进度。")]
     private AudioSource loopAudioS;
+    [SerializeField, Tooltip("AVG 的对白音源，播放时暂停 Dif 的循环音。")]
+    private AudioSource dialogueAudioS;
+    private bool IsDialogueSpeaking => dialogueAudioS != null && dialogueAudioS.isPlaying;
     private Coroutine battleVoice;
 
     // 优先级：动画帧语音 > 战斗台词 > 循环音。
@@ -134,6 +137,13 @@ public class FrameEvents : MonoBehaviour
         FrameEvents speaker = this;
         if (player != null)
         {
+            // 清场后可能直接进入 AVG，等有配音的句子开始才打断战斗语音。
+            if (IsDialogueSpeaking)
+            {
+                StopBattleVoice();
+                if (voiceAudioS.isPlaying) voiceAudioS.Stop();
+            }
+
             VoiceLoopType nextLoop = GetPlayerLoop();
             if (currentLoop != nextLoop)
             {
@@ -157,7 +167,7 @@ public class FrameEvents : MonoBehaviour
         }
 
         if (currentLoop == VoiceLoopType.None) return;
-        if (speaker.battleVoice != null || speaker.voiceAudioS.isPlaying)
+        if (speaker.battleVoice != null || speaker.voiceAudioS.isPlaying || speaker.IsDialogueSpeaking)
         {
             PauseVoiceLoop();
             return;

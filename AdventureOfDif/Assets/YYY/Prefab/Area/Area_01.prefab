@@ -2919,6 +2919,7 @@ MonoBehaviour:
   anim: {fileID: 8404984935914779353}
   Number: 302
   dialogueAfterSinQuestions: 0
+  repeatDialogue: 303
 --- !u!1 &2956524617360984024
 GameObject:
   m_ObjectHideFlags: 0

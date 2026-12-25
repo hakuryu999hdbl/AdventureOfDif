@@ -8,6 +8,12 @@ public class DialogSystem : MonoBehaviour
     [Header("UI组件")]
     public Text textLabel;
 
+    [Header("AVG 配音")]
+    [SerializeField] private AudioSource voiceSource;
+    [SerializeField] private DialogueVoiceTable[] voiceTables = System.Array.Empty<DialogueVoiceTable>();
+    private readonly Dictionary<(int dialogue, int line), AudioClip> voices = new();
+    private int lineNumber;
+
     private static readonly Dictionary<int, string> DialogueFiles = new Dictionary<int, string>
     {
         [101] = "01_01",
@@ -22,6 +28,7 @@ public class DialogSystem : MonoBehaviour
         [209] = "02_05",
         [301] = "03_01",
         [302] = "03_02",
+        [303] = "03_03",
         [401] = "04_01",
         [402] = "04_02_A",
         [403] = "04_02_B",
@@ -84,36 +91,73 @@ public class DialogSystem : MonoBehaviour
     public Sprite YYY_Happy, YYY_Normal;
     public GameObject YYY_Name;
 
+    private void Awake()
+    {
+        foreach (var table in voiceTables)
+        {
+            if (table == null) continue;
+            foreach (var entry in table.entries)
+            {
+                if (entry.clip == null) continue;
+                if (!voices.TryAdd((entry.dialogue, entry.line), entry.clip))
+                    Debug.LogWarning($"重复的 AVG 配音 {entry.dialogue} 第 {entry.line} 句，保留第一条。", table);
+            }
+        }
+    }
+
+    internal void StopVoice()
+    {
+        if (voiceSource == null) return;
+        voiceSource.Stop();
+        voiceSource.clip = null;
+    }
+
+    internal void PreviewChoice(int dialogue)
+    {
+        // 选项占用目标分支的第 0 句，试听不切换剧情或推进正文。
+        PlayVoice(dialogue, 0);
+    }
+
+    private void PlayVoice(int dialogue, int line)
+    {
+        // 换到无配音的句子也要停止上一句。
+        StopVoice();
+        if (voiceSource == null || !voices.TryGetValue((dialogue, line), out var clip))
+            return;
+
+        voiceSource.clip = clip;
+        voiceSource.Play();
+    }
+
     private void OnEnable()
     {
         if (avgChoice != null)
             avgChoice.ResetChoices();
 
-        //textLabel.text = textList[index];
-        //index++;
-        Invoke("Read", 0.1f);
+        textLabel.text = "";
+        Invoke(nameof(Read), 0.1f);
 
         HideAll();
 
     }//一开始不会产生空白，OnEnable会在Start之前，Awake之后被调用
 
 
-    public void ForceEndDialogue()
+    private void OnDisable()
     {
-        // 清除当前对话状态
+        CancelInvoke(nameof(Read));
+        StopAllCoroutines();
+        StopVoice();
         textList.Clear();
         index = 0;
-
-        // 设置 textFinished 为 true，以便退出正在进行的协程
         textFinished = true;
+        cancelTyping = false;
+    }
 
-        // 将对话系统 UI 隐藏
+    public void ForceEndDialogue()
+    {
         gameObject.SetActive(false);
-
         Debug.Log("对话已强制结束并重置");
-
-
-    }//强制关闭对话
+    }
 
     private static (string folder, string prefix) GetDialogueLocale(int language)
     {
@@ -159,7 +203,7 @@ public class DialogSystem : MonoBehaviour
 
     public void ShowText()
     {
-        if (avgChoice != null && avgChoice.isActiveAndEnabled)
+        if (IsInvoking(nameof(Read)) || (avgChoice != null && avgChoice.isActiveAndEnabled))
             return;
 
         if (textFinished && !cancelTyping)
@@ -182,20 +226,23 @@ public class DialogSystem : MonoBehaviour
         }
         else if (!textFinished)
         {
-            cancelTyping = !cancelTyping;
+            cancelTyping = true;
         }
 
     }
 
     void GetTextFormFile(TextAsset file)
     {
-        textList.Clear(); index = 0;//首先将列表内的字符清空
+        textList.Clear();
+        index = 0;
+        lineNumber = 0;
 
         var lineDate = file.text.Split('\n');//以回车切割每一段
 
         foreach (var line in lineDate)
         {
-            textList.Add(line);
+            if (!string.IsNullOrWhiteSpace(line))
+                textList.Add(line.TrimEnd('\r'));
         }
     }
 
@@ -203,8 +250,6 @@ public class DialogSystem : MonoBehaviour
 
     IEnumerator SetTextUI()
     {
-
-        //AudioManager.instance.AudioPlay(AudioManager.instance.Attack_pai1);
 
         if (index >= textList.Count)
         {
@@ -474,6 +519,8 @@ public class DialogSystem : MonoBehaviour
         }
 
 
+        // index 会跳过表情标签，配音只按实际显示的句数计数。
+        PlayVoice(animation_number, ++lineNumber);
         var characterDelay = new WaitForSeconds(textSpeed > 0f ? textSpeed : DefaultSecondsPerCharacter);
         int letter = 0;
         while (!cancelTyping && letter < textList[index].Length - 1)
@@ -627,7 +674,7 @@ public class DialogSystem : MonoBehaviour
     //快进按钮触发在这里
     public void ChangeStory()
     {
-
+        StopVoice();
 
         switch (animation_number) 
         {
@@ -696,12 +743,9 @@ public class DialogSystem : MonoBehaviour
 
         // 重置打字状态
         index = 0;
-        textFinished = true;
         cancelTyping = false;
 
-        textLabel.text = "";
-
-        // 重新读取对应TXT
+        // 立即播放分支正文，不等待选项试听结束。
         Read();
     }
 }
