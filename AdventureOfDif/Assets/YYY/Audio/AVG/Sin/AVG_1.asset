@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31df1cd6d19b434389c1aff46da55c80, type: 3}
+  m_Name: AVG_1
+  m_EditorClassIdentifier:
+  entries:
+  - dialogue: 201
+    line: 3
+    clip: {fileID: 8300000, guid: 8371decf8b80f904e8a32734f53bd6f5, type: 3}
+  - dialogue: 203
+    line: 1
+    clip: {fileID: 8300000, guid: 5206bdf822297b4409ea19cf2294abc2, type: 3}
+  - dialogue: 204
+    line: 2
+    clip: {fileID: 8300000, guid: 6d8b10323954f2e4d812a9fa84cdfa5b, type: 3}
+  - dialogue: 204
+    line: 4
+    clip: {fileID: 8300000, guid: fd5a1c5283dfcea4cafd897090aa2f5c, type: 3}
+  - dialogue: 205
+    line: 2
+    clip: {fileID: 8300000, guid: eb4a95a17a13161498f55de508dd6637, type: 3}
+  - dialogue: 205
+    line: 4
+    clip: {fileID: 8300000, guid: 784633c5c25150d4f8fdb9b179d94eb0, type: 3}
+  - dialogue: 206
+    line: 2
+    clip: {fileID: 8300000, guid: fae0d4635b4a28d4db8e386261d45fc5, type: 3}
+  - dialogue: 206
+    line: 5
+    clip: {fileID: 8300000, guid: 9ddcaf75d0ec1804b8f204d7712b5201, type: 3}
+  - dialogue: 207
+    line: 2
+    clip: {fileID: 8300000, guid: 085ba06f53c09484fa41698dd767ddb5, type: 3}
+  - dialogue: 207
+    line: 3
+    clip: {fileID: 8300000, guid: bec45c9a9c4e8e24c840d48e1089fac0, type: 3}
+  - dialogue: 207
+    line: 5
+    clip: {fileID: 8300000, guid: fb4a348e4a87df94ebd308947c0df5cb, type: 3}
+  - dialogue: 207
+    line: 7
+    clip: {fileID: 8300000, guid: 83d4ebef5e11580488014b267bdf1297, type: 3}
+  - dialogue: 208
+    line: 1
+    clip: {fileID: 8300000, guid: f602f59833609ad4a93b5970614ca0f8, type: 3}
+  - dialogue: 209
+    line: 1
+    clip: {fileID: 8300000, guid: 5c1e3b9dd4b7ec649aa17c7cac19aced, type: 3}
+  - dialogue: 301
+    line: 4
+    clip: {fileID: 8300000, guid: 783e7c3648a1dd846a284fe337a113d8, type: 3}
+  - dialogue: 401
+    line: 2
+    clip: {fileID: 8300000, guid: e057dd260e2c05042b21334784888198, type: 3}
+  - dialogue: 401
+    line: 3
+    clip: {fileID: 8300000, guid: 748b789449c0ced4b9e8e1ade0759f11, type: 3}
+  - dialogue: 401
+    line: 6
+    clip: {fileID: 8300000, guid: 6506b41fd3ef661448bf05d3892a8553, type: 3}
+  - dialogue: 401
+    line: 7
+    clip: {fileID: 8300000, guid: 3162fb469d67c6d419c056282561cdfc, type: 3}
+  - dialogue: 402
+    line: 2
+    clip: {fileID: 8300000, guid: 5a02fb7fb4809ac408cd058c341dbbc3, type: 3}
+  - dialogue: 402
+    line: 3
+    clip: {fileID: 8300000, guid: 2e1d2d1d382bf1b41afa421394103ea1, type: 3}
+  - dialogue: 402
+    line: 5
+    clip: {fileID: 8300000, guid: f4a0db04f3f7abb4d8e80c5ab917bbd0, type: 3}
+  - dialogue: 402
+    line: 6
+    clip: {fileID: 8300000, guid: b1d31b4992d6b4a479f703555846c16c, type: 3}
+  - dialogue: 403
+    line: 2
+    clip: {fileID: 8300000, guid: 1db4e7da61498714e9c2dcd87ec60657, type: 3}
+  - dialogue: 403
+    line: 3
+    clip: {fileID: 8300000, guid: ebf0031b38b685b4c81d753aed363a4e, type: 3}
+  - dialogue: 403
+    line: 4
+    clip: {fileID: 8300000, guid: cb07008b6d241e148a9a64eea0377177, type: 3}
+  - dialogue: 403
+    line: 5
+    clip: {fileID: 8300000, guid: 8fe380168ec7a6d4d82d2dbdae2ed94a, type: 3}
+  - dialogue: 404
+    line: 2
+    clip: {fileID: 8300000, guid: 1fef025d25f0e1a47be0ecea399f8793, type: 3}
+  - dialogue: 404
+    line: 3
+    clip: {fileID: 8300000, guid: c9708b65760cad74c924800556225b18, type: 3}
+  - dialogue: 404
+    line: 6
+    clip: {fileID: 8300000, guid: 7eab52bc0267a3e4abd8180a4ca39929, type: 3}
+  - dialogue: 405
+    line: 2
+    clip: {fileID: 8300000, guid: 4ae007b8daa2a7c42a588c7b0075b64d, type: 3}
+  - dialogue: 502
+    line: 3
+    clip: {fileID: 8300000, guid: 3e7fd1357a306d7408810773c73b1675, type: 3}
+  - dialogue: 505
+    line: 1
+    clip: {fileID: 8300000, guid: dc2fceca21b2b524f8c024f6052894ea, type: 3}
+  - dialogue: 505
+    line: 4
+    clip: {fileID: 8300000, guid: 55838da7c47ae9549b4a7c45630a52c0, type: 3}
+  - dialogue: 505
+    line: 14
+    clip: {fileID: 8300000, guid: 5bd09b26905e7ce4592a5c4dc31b1d81, type: 3}
+  - dialogue: 505
+    line: 17
+    clip: {fileID: 8300000, guid: 58b0d4ea5b308d94faa37540e61e444e, type: 3}
+  - dialogue: 604
+    line: 3
+    clip: {fileID: 8300000, guid: f0ecc52a6f79c1f40be85ad9836d2b34, type: 3}
+  - dialogue: 604
+    line: 9
+    clip: {fileID: 8300000, guid: 3857aaaecaf36a04aafe63ea7b91b669, type: 3}

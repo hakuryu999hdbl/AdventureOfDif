@@ -653,7 +653,13 @@ public class DialogSystem : MonoBehaviour
         {
             return language switch
             {
-                0 => new[] { "追われる理由", "服装と角について", "敵の正体", "話を切り上げる" },
+                0 => new[]
+                {
+                    "さっきの連中、なんであんたに絡んでたの？",
+                    "どうしてそんな服を着てるの？",
+                    "あの連中、いったい何者なの？",
+                    "これくらいにしておこう"
+                },
                 2 => new[] { "追問被追捕原因", "詢問衣著與犄角疑點", "盤問敵人勢力來歷", "就此收尾" },
                 3 => new[] { "Why they chased you", "Clothes and horns", "Who are they?", "Wrap up" },
                 4 => new[] { "쫓기는 이유", "옷과 뿔에 대해", "적의 정체", "대화 마치기" },
@@ -663,7 +669,13 @@ public class DialogSystem : MonoBehaviour
 
         return language switch
         {
-            0 => new[] { "奪われたもの", "会社との関係", "特殊能力について", "もう十分" },
+            0 => new[]
+            {
+                "あいつらが奪ったものって、結局なんなの？",
+                "で、あんたとあいつらの関係ってなんなの？",
+                "あんたの能力って？",
+                "これくらいにしておこう"
+            },
             2 => new[] { "追問被搶走的物品", "詢問與公司的關係", "詢問自身特殊能力", "就這樣吧" },
             3 => new[] { "What did they take?", "Why they want you", "Your special ability", "That's all" },
             4 => new[] { "빼앗긴 물건", "회사와의 관계", "특수 능력에 대해", "이 정도면 됐어" },
@@ -730,7 +742,7 @@ public class DialogSystem : MonoBehaviour
         SetActiveSpeaker("Dif");
 
         int language = PlayerPrefs.GetInt("language", 0);
-        avgChoice.OpenChoice(animation_number, firstQuestion, GetChoiceLabels(firstQuestion, language));
+        avgChoice.OpenChoice(animation_number, firstQuestion, GetChoiceLabels(firstQuestion, language), fitFullText: language == 0);
     }
 
     public void LoadChoice(int number)

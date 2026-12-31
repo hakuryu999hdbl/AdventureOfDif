@@ -27,6 +27,7 @@ public class AVGChoice : MonoBehaviour
     private Text[] labels;
     private string[] defaultLabels;
     private RectTransform[] bubbles;
+    private float defaultBubbleWidth;
     private Vector2[] restingPositions;
     private Vector3[] restingScales;
     private float[] phases;
@@ -56,6 +57,7 @@ public class AVGChoice : MonoBehaviour
             phases[i] = i * 0.8f;
         }
 
+        defaultBubbleWidth = bubbles[0].rect.width;
         for (int i = 0; i < QuestionCount; i++)
             checkmarks[i] = CreateCheckmark(bubbles[i]);
 
@@ -69,7 +71,7 @@ public class AVGChoice : MonoBehaviour
             CloseChoice();
     }
 
-    public void OpenChoice(int completedDialogue, int firstQuestion, string[] optionLabels = null)
+    public void OpenChoice(int completedDialogue, int firstQuestion, string[] optionLabels = null, bool fitFullText = false)
     {
         if (gameObject.activeSelf)
             return;
@@ -80,8 +82,22 @@ public class AVGChoice : MonoBehaviour
             answered[completedQuestion] = true;
 
         gameObject.SetActive(true);
+        float bubbleWidth = defaultBubbleWidth;
         for (int i = 0; i < labels.Length; i++)
-            labels[i].text = optionLabels == null ? defaultLabels[i] : optionLabels[i];
+        {
+            Text label = labels[i];
+            label.text = optionLabels == null ? defaultLabels[i] : optionLabels[i];
+            label.horizontalOverflow = fitFullText ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+            if (fitFullText)
+            {
+                // 日文选项显示完整台词，按最长一句统一加宽，两侧各留 40 给勾选标记和边距。
+                float textWidth = label.preferredWidth * label.rectTransform.localScale.x;
+                bubbleWidth = Mathf.Max(bubbleWidth, textWidth + 80f);
+            }
+        }
+
+        foreach (var bubble in bubbles)
+            bubble.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, bubbleWidth);
 
         for (int i = 0; i < QuestionCount; i++)
             checkmarks[i].SetActive(answered[i]);

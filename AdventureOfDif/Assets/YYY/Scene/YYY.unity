@@ -6868,6 +6868,7 @@ MonoBehaviour:
   voiceSource: {fileID: 780106489}
   voiceTables:
   - {fileID: 11400000, guid: 402875f4cedd4178987caf9fad4892a4, type: 2}
+  - {fileID: 11400000, guid: b51a2cd217dd41e8ba2e89f7bc1819c4, type: 2}
   index: 0
   textSpeed: 0.035
   animation_number: 1001

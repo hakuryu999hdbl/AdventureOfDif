@@ -3,7 +3,7 @@ scarlett_normal
 enemy_hit
 姐さん！ こいつです！ 私らの邪魔をした女です！ 横にいるのは逃げたガキですよ！
 dif_happy
-ずいぶん元気じゃん。さっきはやっぱり手加減しすぎたかな。
+ずいぶん元気そうじゃない。さっき相手してやった時、やっぱり手加減しすぎだったみたいね。
 enemy_hit
 ひっ！ 姐さん、気をつけて！ こいつ、喧嘩がめちゃくちゃ強いんです！
 scarlett_normal
@@ -13,7 +13,7 @@ enemy_hit
 scarlett_happy
 じゃあ、お前が私の仕事を邪魔したクソ女か？
 dif_normal
-は？
+はぁ？
 scarlett_happy
 どんな大物かと思ったら、この程度か？ たった二人も始末できずに、私が直々に尻拭いか。使えない連中だ。
 scarlett_happy
@@ -21,7 +21,7 @@ scarlett_happy
 dif_normal
 ……
 dif_angry
-ふざけんな、クソ女。何様のつもりだ？ お前の間抜けな手下はもう全員片づけたよ！
+ふざけんなよ、このクソ女が。何様気取りのつもり？お前のマヌケな手下どもは、もう全員あたしがぶっ飛ばしたんだ
 dif_angry
 次はお前の番だ！！
 scarlett_angry
@@ -29,6 +29,6 @@ scarlett_angry
 scarlett_angry
 死にたいなら望みどおりにしてやる！
 dif_angry
-うるさい、このそばかすだらけのブス！
+ごちゃごちゃうるさいんだよ！このそばかすブス！
 scarlett_angry
 このクソデブが！
